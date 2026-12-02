@@ -110,11 +110,11 @@ export const DEFAULT_ISSUER_INFO = {
   phone: COMPANY_IDENTITY.phone,
   email: COMPANY_IDENTITY.contactEmail,
   web: COMPANY_IDENTITY.website,
-  mersisNo: '',
-  tradeRegistryNo: '',
+  mersisNo: COMPANY_IDENTITY.mersisNo,
+  tradeRegistryNo: COMPANY_IDENTITY.tradeRegistryNo,
   bankName: BANK_INFO.bankName,
   iban: BANK_INFO.iban,
-  accountHolder: 'Abdulkadir Kan',
+  accountHolder: COMPANY_IDENTITY.authorizedPerson,
 };
 
 const STORAGE_INVOICES_KEY = 'aurabio_digital_invoices_v1';
@@ -550,7 +550,7 @@ Satın almış olduğunuz paket için sistemde kayıtlı belge özeti aşağıda
 Bayi panelinizdeki *"Faturalarım / E-Faturalar"* menüsünden dilediğiniz an faturanıza ulaşabilir ve yazdırabilirsiniz.
 
 🏢 *Satıcı / Düzenleyen:* ${invoice.issuer.companyName}
-👤 *Yetkili:* ${invoice.issuer.accountHolder || 'Abdulkadir Kan'}
+👤 *Yetkili:* ${invoice.issuer.accountHolder || COMPANY_IDENTITY.authorizedPerson}
 📞 *Telefon:* ${invoice.issuer.phone}
 🌐 *Web:* ${invoice.issuer.web}
 📍 *Adres:* ${invoice.issuer.address}

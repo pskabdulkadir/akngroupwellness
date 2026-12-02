@@ -173,7 +173,9 @@ export const LegalContractsModal: React.FC<LegalContractsModalProps> = ({
                   <div className="sm:col-span-2"><strong>Ticari Unvan:</strong> {COMPANY_IDENTITY.legalName}</div>
                   <div><strong>Marka:</strong> {COMPANY_IDENTITY.brandName}</div>
                   <div><strong>Yetkili:</strong> {COMPANY_IDENTITY.authorizedPerson}</div>
-                  <div><strong>T.C. Kimlik No:</strong> {COMPANY_IDENTITY.taxNumber}</div>
+                  <div><strong>Vergi Dairesi / Vergi No:</strong> {COMPANY_IDENTITY.taxOffice} — {COMPANY_IDENTITY.taxNumber}</div>
+                  <div><strong>Ticaret Sicil No:</strong> {COMPANY_IDENTITY.tradeRegistryNo}</div>
+                  <div><strong>MERSİS No:</strong> {COMPANY_IDENTITY.mersisNo}</div>
                   <div><strong>Telefon / WhatsApp:</strong> {COMPANY_IDENTITY.internationalPhone}</div>
                   <div><strong>E-Posta:</strong> {COMPANY_IDENTITY.contactEmail}</div>
                   <div className="sm:col-span-2"><strong>Açık Adres:</strong> {COMPANY_IDENTITY.address}</div>
@@ -219,7 +221,7 @@ export const LegalContractsModal: React.FC<LegalContractsModalProps> = ({
             <div className="space-y-4 p-4 sm:p-5 rounded-2xl bg-slate-950/80 border border-slate-800">
               <div className="p-3.5 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-indigo-300 font-semibold text-xs flex items-center gap-2">
                 <Scale className="w-4 h-4 text-indigo-400 shrink-0" />
-                <span>Mesafeli Satış Sözleşmesi (3D Secure Kart Ödemesi)</span>
+                <span>Mesafeli / İş Yeri Dışı Satış ve Doğrudan Satıcı Sözleşmesi</span>
               </div>
 
               <div className="space-y-3.5">
@@ -229,39 +231,99 @@ export const LegalContractsModal: React.FC<LegalContractsModalProps> = ({
                 <div className="text-xs space-y-1 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
                   <p><strong>SATICI / HİZMET SAĞLAYICI:</strong> {COMPANY_IDENTITY.legalName}</p>
                   <p><strong>MARKA / YETKİLİ:</strong> {COMPANY_IDENTITY.brandName} — {COMPANY_IDENTITY.authorizedPerson}</p>
-                  <p><strong>T.C. KİMLİK NO:</strong> {COMPANY_IDENTITY.taxNumber}</p>
+                  <p><strong>VERGİ DAİRESİ / VERGİ NO:</strong> {COMPANY_IDENTITY.taxOffice} — {COMPANY_IDENTITY.taxNumber}</p>
+                  <p><strong>TİCARET SİCİL NO / MERSİS NO:</strong> {COMPANY_IDENTITY.tradeRegistryNo} / {COMPANY_IDENTITY.mersisNo}</p>
                   <p><strong>ADRES:</strong> {COMPANY_IDENTITY.address}</p>
                   <p><strong>İLETİŞİM:</strong> {COMPANY_IDENTITY.internationalPhone} — {COMPANY_IDENTITY.contactEmail} — {COMPANY_IDENTITY.website}</p>
-                  <p><strong>ALICI (MÜŞTERİ / BAYİ):</strong> AuraBio Frekans platformu üzerinden kayıt formunu dolduran, paketi seçen ve 3D Secure Sanal POS üzerinden ödemeyi gerçekleştiren gerçek veya tüzel kişidir.</p>
+                  <p><strong>ALICI (MÜŞTERİ / BAYİ / DOĞRUDAN SATICI):</strong> AuraBio Frekans platformu ({COMPANY_IDENTITY.website}) üzerinden kayıt formunu dolduran, paketi seçen ve ödeme/onay süreçlerini tamamlayan gerçek veya tüzel kişidir. Fatura, hak ediş ve hukuki işlemlerde ALICI'nın kayıt sırasında beyan ettiği gerçek kimlik, T.C. Kimlik/Vergi numarası ve iletişim bilgileri esas alınır; arayüzde yer alabilecek takma ad (nickname) yalnızca görünüm amaçlıdır.</p>
                 </div>
 
                 <h4 className="font-bold text-slate-100 text-sm border-b border-slate-800 pb-1 pt-2">
                   MADDE 2 - SÖZLEŞMENİN KONUSU VE HUKUKİ DAYANAĞI
                 </h4>
                 <p>
-                  İşbu sözleşmenin konusu, ALICI'nın SATICI'ya ait akngroupwellness.com web uygulaması üzerinden elektronik ortamda siparişini verdiği, özellikleri ve satış bedeli belirtilen dijital yazılım kullanım lisansı ve seans kredi paketlerinin satışı, teslimi ve tarafların hak ve yükümlülüklerinin 6502 Sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince düzenlenmesidir.
+                  2.1. İşbu sözleşmenin konusu; ALICI'nın SATICI'ya ait {COMPANY_IDENTITY.website} dijital platformu üzerinden veya mesafeli / iş yeri dışı / doğrudan satış kanalları aracılığıyla siparişini verdiği dijital yazılım kullanım lisansı, seans kredi havuzu paketleri ve ilgili hizmetlerin satışı, ifası, iptal/cayma koşulları ile bayi/doğrudan satıcı statüsüne ilişkin hak ve yükümlülüklerin 6502 sayılı Tüketicinin Korunması Hakkında Kanun, Mesafeli Sözleşmeler Yönetmeliği, İş Yeri Dışında Kurulan Sözleşmeler Yönetmeliği ve ilgili mevzuat çerçevesinde düzenlenmesidir.
+                </p>
+                <p>
+                  2.2. SATICI kayıtları ve bayi yetkilendirmeleri yönetici onayı ve ödeme doğrulamasına tabidir; onayı tamamlanmamış hesaplarda yetki veya kredi aktif hale getirilmez.
                 </p>
 
                 <h4 className="font-bold text-slate-100 text-sm border-b border-slate-800 pb-1 pt-2">
-                  MADDE 3 - SÖZLEŞME KONUSU ÜRÜN, BEDEL VE ÖDEME KOŞULLARI
+                  MADDE 3 - HİZMETİN TEMEL NİTELİKLERİ, İFA VE TESLİMAT ŞARTLARI
                 </h4>
                 <p>
-                  Satın alınan ürün/hizmet; seçilen seans kredisi miktarına veya süreli lisans paketine göre belirlenen dijital erişim yetkisidir. ALICI, sipariş ekranında teyit ettiği bedeli 3D Secure Sanal POS üzerinden kredi veya banka kartıyla ödemeyi kabul ve taahhüt eder.
+                  3.1. Hizmet Kapsamı: AuraBio Frekans Sistemi; web tabanlı optik kamera spektral tarama analizörü, 7 Çakra &amp; 5 Kalbi Letaif rezonans ölçüm modülleri, 99 Esmaü'l Hüsna &amp; Şifa Ayetleri Solfeggio ses osiloskop frekans aktarım motoru, grup aura senkronizasyonu ve otomatik danışan PDF teknik raporlama araçlarını içeren dijital gayrimaddi yazılım lisansı ve seans kredi havuzu hizmetidir.
+                </p>
+                <p>
+                  3.2. Dijital İfa ve Anında Erişim: Sözleşme konusu hizmet gayrimaddi dijital yazılım lisansı ve seans kredi paketlerinden oluşur; fiziksel kargo teslimatı bulunmamaktadır. Ödeme onayı sisteme ulaştığı anda ALICI'nın kullanıcı hesabı otomatik veya bayi/yönetici yetkilendirmesi ile aktif edilir; yazılım modüllerine, seans havuzuna ve frekans kütüphanesine erişim sağlanır. ALICI'nın sisteme giriş yapması veya kredi/modül kullanımının başlaması ile ifa ve teslimat koşulları işleyiş kaydı kapsamında değerlendirilir.
+                </p>
+                <p>
+                  3.3. Seans Kredilerinin Süresiz Kullanım Güvencesi ve Teknik Destek: Satın alınan paketlerdeki seans kredileri, hesap kuralları ve platform işleyişi çerçevesinde kullanıcı hesabında süresiz kullanım güvencesiyle saklanır (yanma/silinme kuralı ilgili paket/sistem koşullarına göre işletilir). Sistemden kaynaklanan teknik erişim engeli veya seans yükleme hatasında ALICI, {COMPANY_IDENTITY.internationalPhone} numaralı resmi WhatsApp destek hattına bildirimde bulunarak teknik destek, bakiye düzeltmesi veya telafi kredisi talep edebilir. Teknik aksaklıklar öncelikle giderilir; cayma ve iade talepleri yürürlükteki mevzuata göre incelenir.
                 </p>
 
                 <h4 className="font-bold text-slate-100 text-sm border-b border-slate-800 pb-1 pt-2">
-                  MADDE 4 - İFA VE TESLİMAT ŞARTLARI
+                  MADDE 4 - FİYATLANDIRMA, ÖDEME YÖNTEMLERİ, VERGİLENDİRME VE ÖDEME GÜVENLİĞİ
                 </h4>
                 <p>
-                  Sözleşme konusu ürün gayrimaddi dijital içerik olduğundan, ödeme onayının akabinde ALICI'nın kullanıcı hesabına otomatik veya bayi paneli aracılığıyla derhal tanımlanır. ALICI'nın sisteme giriş yapması ile ifa ve teslimat hukuken eksiksiz tamamlanmış kabul edilir.
+                  4.1. Fiyatlandırma ve Ödeme: Paket bedeli, para birimi, vergiler ve geçerli ödeme yöntemi sipariş özeti ve ödeme adımında açıkça gösterilir. Ödeme, yalnızca ödeme adımında sunulan yöntem (örneğin 3D Secure Sanal POS üzerinden kredi/banka kartı veya resmi ödeme adımları) üzerinden yapılır.
+                </p>
+                <p>
+                  4.2. Vergilendirme ve Mali Kayıtlar: Satış ve hak ediş/komisyon süreçlerinde yürürlükteki vergi mevzuatı (e-Fatura/e-Arşiv fatura düzeni, stopaj ve banka transferi kuralları) uygulanır.
+                </p>
+                <p>
+                  4.3. Kart Güvenliği ve Ters İbraz (Chargeback): Ödeme güvenliği ve itiraz süreçleri, işlemde kullanılan ödeme sağlayıcısının koşulları ve yürürlükteki mevzuat çerçevesinde değerlendirilir. ALICI ve SATICI'nın kanuni başvuru ve itiraz hakları saklıdır.
                 </p>
 
                 <h4 className="font-bold text-slate-100 text-sm border-b border-slate-800 pb-1 pt-2">
-                  MADDE 5 - KREDİ KARTI GÜVENLİĞİ VE HAKSIZ CHARGEBACK (TERS İBRAZ) YASAĞI
+                  MADDE 5 - CAYMA HAKKI, İPTAL VE İADE KOŞULLARI
                 </h4>
                 <p>
-                  Ödeme güvenliği ve itiraz süreçleri, işlemde kullanılan ödeme sağlayıcısının koşulları ve yürürlükteki mevzuat çerçevesinde değerlendirilir. Alıcı ve satıcının kanuni başvuru ve itiraz hakları saklıdır.
+                  5.1. ALICI'nın cayma hakkı ve olası istisnalar, işlemin niteliğine, dijital ifa durumuna ve 6502 sayılı Kanun ile ilgili yönetmelik hükümlerine göre değerlendirilir. Bu sözleşme ALICI'nın kanuni haklarını ortadan kaldırmaz.
                 </p>
+                <p>
+                  5.2. İptal, iade veya cayma bildirimleri {COMPANY_IDENTITY.contactEmail} e-posta adresi veya {COMPANY_IDENTITY.internationalPhone} numaralı destek hattı üzerinden iletilir; mevzuat ve somut işlem koşullarına göre incelenerek sonuçlandırılır.
+                </p>
+
+                <h4 className="font-bold text-slate-100 text-sm border-b border-slate-800 pb-1 pt-2">
+                  MADDE 6 - DOĞRUDAN SATIŞ (MONOLINE / UNILEVEL) VE BAYİ KURALLARI
+                </h4>
+                <p>
+                  6.1. ALICI'nın açık onayı ile doğrudan satıcı / bayi statüsüne geçmesi halinde, kazanç ve komisyon hak edişleri yalnızca gerçek ürün/hizmet/paket satış hacmine ve onaylı sistem kurallarına dayanır; tek başına yeni üye kaydına prim ödenmez.
+                </p>
+                <p>
+                  6.2. Bayi/kullanıcı, şifresini ve hesap erişim bilgilerini gizli tutmakla yükümlüdür. Aynı anda yetkisiz biçimde birden fazla farklı lokasyon veya cihazda şüpheli aktivitelerle hesap paylaşımı tespit edilmesi halinde SATICI hesabı askıya alma hakkına sahiptir.
+                </p>
+
+                <h4 className="font-bold text-slate-100 text-sm border-b border-slate-800 pb-1 pt-2">
+                  MADDE 7 - FİKRİ MÜLKİYET (5846 SAYILI FSEK) VE TIBBİ SORUMLULUK REDDİ
+                </h4>
+                <p>
+                  7.1. Fikri ve Sınai Mülkiyet (5846 sayılı FSEK): AuraBio Frekans markası, arayüzü, yazılım kodları, ses/frekans modülleri ve raporlama altyapısı üzerindeki haklar 5846 sayılı Kanun ve ilgili mevzuat çerçevesinde korunur. ALICI veya bayi; yazılımı kaynak koduna ayıramaz (decompile), tersine mühendisliğe (reverse engineering) tabi tutamaz, kopyalayamaz veya yetkisiz üçüncü kişilere kiralayamaz/satamaz. İhlallerde yasal başvuru hakları ile sözleşmede öngörülen cezai şart/tazminat hükümleri saklıdır.
+                </p>
+                <p>
+                  7.2. Tıbbi Teşhis ve Tedavi İkamesi Olmadığına Dair Beyan: AuraBio Frekans sistemi tıbbi bir teşhis, tanı, reçete veya tedavi cihazı/yazılımı değildir; yalnızca bireysel farkındalık, biyo-rezonans, frekans analizi ve holistik wellness/danışmanlık amaçlıdır. Tıbbi rahatsızlıklarda uzman bir hekime başvurulması gerekir; sistemdeki yorum ve çıktılar tıbbi tavsiye yerine geçmez.
+                </p>
+
+                <h4 className="font-bold text-slate-100 text-sm border-b border-slate-800 pb-1 pt-2">
+                  MADDE 8 - 6698 SAYILI KVKK, KAMERA VERİLERİ VE UYUŞMAZLIKLAR
+                </h4>
+                <p>
+                  8.1. Veri Sorumlusu ve Başvuru: 6698 sayılı KVKK kapsamında veri sorumlusu {COMPANY_IDENTITY.legalName} (Adres: {COMPANY_IDENTITY.address} | Tel: {COMPANY_IDENTITY.internationalPhone} | E-Posta: {COMPANY_IDENTITY.contactEmail}) olup, KVKK Madde 11 kapsamındaki haklar için başvurular bu kanallardan yapılabilir.
+                </p>
+                <p>
+                  8.2. Kamera Optik Ölçüm Verileri ve Kart Bilgileri: Kamera optik spektral analizinde kullanılan anlık görüntü kareleri, yalnızca kullanıcının tarayıcısında (client-side) piksellerin frekans dalga boyuna dönüştürülmesi için işlenir; kamera video kayıtları veya fotoğrafları sunuculara depolanmaz ve üçüncü kişilerle paylaşılmaz. Ödeme sırasında kart verilerinin işlenme şekli ilgili ödeme sağlayıcısının altyapısına ve ödeme adımındaki bilgilendirmeye tabidir.
+                </p>
+                <p>
+                  8.3. Yetkili Merciler ve Yürürlük: Uyuşmazlıklarda mevzuattaki parasal sınırlara göre Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri (veya ticari nitelikteki uyuşmazlıklarda yetkili Mahkemeler ve İcra Daireleri) yetkilidir. Elektronik veya fiziki onay ile yürürlüğe girer.
+                </p>
+
+                <h4 className="font-bold text-slate-100 text-sm border-b border-slate-800 pb-1 pt-2">
+                  ONAY ALANI
+                </h4>
+                <div className="text-xs space-y-1 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
+                  <p><strong>SATICI:</strong> {COMPANY_IDENTITY.legalName} — Yetkili: {COMPANY_IDENTITY.authorizedPerson} ({COMPANY_IDENTITY.address} — {COMPANY_IDENTITY.taxOffice}: {COMPANY_IDENTITY.taxNumber})</p>
+                  <p><strong>ALICI:</strong> [Ad Soyad / Ünvan — T.C. Kimlik / Vergi No — Onay Tarihi ve Saati]</p>
+                </div>
               </div>
             </div>
           )}
@@ -313,7 +375,7 @@ export const LegalContractsModal: React.FC<LegalContractsModalProps> = ({
                   4. HATA VE TEKNİK DESTEK SÜRECİ
                 </h4>
                 <p>
-                  Sistemden kaynaklanan herhangi bir teknik erişim engeli veya seans yükleme hatası durumunda ALICI, {ADMIN_PHONE} numaralı resmi WhatsApp destek hattına bildirimde bulunarak teknik yardım, seans bakiye düzeltmesi veya telafi kredisi talep edebilir. Teknik aksaklıklar ivedilikle giderilir ancak cayma veya nakit iade sebebi teşkil etmez.
+                  Sistemden kaynaklanan herhangi bir teknik erişim engeli veya seans yükleme hatası durumunda ALICI, {ADMIN_PHONE} numaralı resmi WhatsApp destek hattına bildirimde bulunarak teknik yardım, seans bakiye düzeltmesi veya telafi kredisi talep edebilir. Teknik aksaklıklar öncelikle giderilir; cayma ve iade talepleri yürürlükteki mevzuata göre incelenir.
                 </p>
               </div>
             </div>

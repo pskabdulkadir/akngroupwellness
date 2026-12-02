@@ -191,7 +191,7 @@ export const LEGAL_CONTRACT_TEXTS: Record<
     summary:
       'Dijital paket, toplam bedel ve sunulan ödeme yöntemine ilişkin ön bilgilendirme metnidir. Cayma hakkı, işlem koşulları ve yürürlükteki mevzuata göre değerlendirilir.',
     clauses: [
-      `1. SATICI BİLGİLERİ: ${COMPANY_IDENTITY.legalName}; T.C. Kimlik No: ${COMPANY_IDENTITY.taxNumber}; adres: ${COMPANY_IDENTITY.address}; telefon: ${COMPANY_IDENTITY.internationalPhone}; web: ${COMPANY_IDENTITY.website}. Ödeme seçenekleri sipariş ve ödeme ekranında gösterilir.`,
+      `1. SATICI BİLGİLERİ: ${COMPANY_IDENTITY.legalName} (Marka: ${COMPANY_IDENTITY.brandName}); ${COMPANY_IDENTITY.taxOffice} Vergi No: ${COMPANY_IDENTITY.taxNumber}; Ticaret Sicil No: ${COMPANY_IDENTITY.tradeRegistryNo}; MERSİS No: ${COMPANY_IDENTITY.mersisNo}; adres: ${COMPANY_IDENTITY.address}; telefon: ${COMPANY_IDENTITY.internationalPhone}; web: ${COMPANY_IDENTITY.website}. Ödeme seçenekleri sipariş ve ödeme ekranında gösterilir.`,
       '2. KONU HİZMET/PAKET: Seçilen seans kredisi paketinin KDV dahil toplam TL fiyatı ve yüklenecek seans kredisi adedi sipariş özetinde açıkça belirtilmiştir.',
       '3. CAYMA HAKKI: Cayma hakkı ve uygulanabilecek istisnalar, siparişin niteliği ve yürürlükteki mevzuat çerçevesinde belirlenir. Sistem içi komisyon bekleme kuralları bu yasal değerlendirmeden ayrıdır.',
     ],
@@ -202,7 +202,7 @@ export const LEGAL_CONTRACT_TEXTS: Record<
     summary:
       'Alıcı ile satıcı arasında dijital hizmet siparişine ilişkin sözleşme metnidir; yürürlüğe alınmadan önce hukuk danışmanı tarafından doğrulanmalıdır.',
     clauses: [
-      `1. TARAFLAR VE KONU: Satıcı ${COMPANY_IDENTITY.legalName} (T.C. Kimlik No: ${COMPANY_IDENTITY.taxNumber}, ${COMPANY_IDENTITY.address}, ${COMPANY_IDENTITY.internationalPhone}, ${COMPANY_IDENTITY.website}); işbu sözleşme elektronik ortamda sipariş verilen dijital hizmetin teslimini ve tarafların hak/yükümlülüklerini düzenler.`,
+      `1. TARAFLAR VE KONU: Satıcı ${COMPANY_IDENTITY.legalName} (Marka: ${COMPANY_IDENTITY.brandName}, Yetkili: ${COMPANY_IDENTITY.authorizedPerson}, ${COMPANY_IDENTITY.taxOffice} Vergi No: ${COMPANY_IDENTITY.taxNumber}, Ticaret Sicil No: ${COMPANY_IDENTITY.tradeRegistryNo}, MERSİS No: ${COMPANY_IDENTITY.mersisNo}, ${COMPANY_IDENTITY.address}, ${COMPANY_IDENTITY.internationalPhone}, ${COMPANY_IDENTITY.website}); işbu sözleşme elektronik ortamda sipariş verilen dijital hizmetin teslimini ve tarafların hak/yükümlülüklerini düzenler.`,
       '2. ÖDEME: Kullanılabilir ödeme yöntemi ödeme adımında gösterilir. Ödeme sağlayıcısının lisans ve güvenlik bilgileri işlemden önce ayrıca doğrulanmalıdır.',
       '3. İPTAL VE İADE: İptal ve iade talepleri yürürlükteki tüketici mevzuatı ile siparişin teslim ve kullanım durumuna göre değerlendirilir. Kanuni haklar bu metinle sınırlandırılmaz.',
     ],

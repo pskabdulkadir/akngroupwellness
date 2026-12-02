@@ -425,7 +425,7 @@ export async function generateInvoicePdfBlob(invoice: DigitalInvoice): Promise<{
   doc.setTextColor(71, 85, 105);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(5.5);
-  doc.text(`Yetkili: Abdulkadir Kan  |  Zaman: ${invoice.issueDate} ${invoice.issueTime}`, sealX + sealBoxWidth / 2, currentY + 11.5, { align: 'center' });
+  doc.text(`Yetkili: ${COMPANY_IDENTITY.authorizedPerson}  |  Zaman: ${invoice.issueDate} ${invoice.issueTime}`, sealX + sealBoxWidth / 2, currentY + 11.5, { align: 'center' });
 
   currentY += 17;
 

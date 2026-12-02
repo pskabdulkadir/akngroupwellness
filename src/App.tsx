@@ -255,7 +255,8 @@ export default function App() {
                   <Building2 className="w-3.5 h-3.5 text-slate-500" />
                   <span>{COMPANY_IDENTITY.legalName}</span>
                 </p>
-                <p>T.C. Kimlik No: {COMPANY_IDENTITY.taxNumber}</p>
+                <p>{COMPANY_IDENTITY.taxOffice} — VKN: {COMPANY_IDENTITY.taxNumber}</p>
+                <p>Ticaret Sicil No: {COMPANY_IDENTITY.tradeRegistryNo} · MERSİS: {COMPANY_IDENTITY.mersisNo}</p>
                 <p>Yetkili: {COMPANY_IDENTITY.authorizedPerson}</p>
               </div>
               <div className="space-y-1 md:text-right">

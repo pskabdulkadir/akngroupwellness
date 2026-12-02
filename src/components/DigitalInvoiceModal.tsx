@@ -552,7 +552,7 @@ export const DigitalInvoiceModal: React.FC<DigitalInvoiceModalProps> = ({
                   <div className="font-bold text-slate-900 text-xs">{invoice.issuer.companyName}</div>
                   <div className="text-slate-600 text-[10px] font-medium">{invoice.issuer.title}</div>
                   <div className="text-slate-800">
-                    <strong>Yetkili:</strong> {invoice.issuer.accountHolder || 'Abdulkadir Kan'}
+                    <strong>Yetkili:</strong> {invoice.issuer.accountHolder || COMPANY_IDENTITY.authorizedPerson}
                   </div>
                   <div className="text-slate-700">
                     <strong>V.D. / V.No:</strong> {invoice.issuer.taxOffice} - {invoice.issuer.taxNumber}
@@ -731,7 +731,7 @@ export const DigitalInvoiceModal: React.FC<DigitalInvoiceModalProps> = ({
                   GİB ONAYI BULUNMUYOR
                 </div>
                 <div className="text-[8px] text-slate-700 font-medium">
-                  Yetkili: Abdulkadir Kan • {invoice.issuer.phone || '05425783748'}
+                  Yetkili: {COMPANY_IDENTITY.authorizedPerson} • {invoice.issuer.phone || COMPANY_IDENTITY.phone}
                 </div>
                 <div className="text-[8px] text-slate-500 font-mono">
                   Zaman Damgası: {invoice.issueDate} {invoice.issueTime}
