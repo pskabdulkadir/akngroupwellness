@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { Header } from './components/Header';
 import { CameraView } from './components/CameraView';
 import { ReportModal } from './components/ReportModal';
+import { ReportTab } from './components/ReportSectionsMenu';
 import { FrequencyPanel } from './components/FrequencyPanel';
 import { BerhetiyyePanel } from './components/BerhetiyyePanel';
 import { EasternPanel } from './components/EasternPanel';
@@ -117,6 +118,7 @@ export default function WellnessApp({
   const [tabHistory, setTabHistory] = useState<ActiveTab[]>(() => initialNav.tabHistory || []);
   const [scanHistory, setScanHistory] = useState<ScanResult[]>(() => getScanHistory());
   const [currentReport, setCurrentReport] = useState<ScanResult | null>(() => findScanReportById(initialNav.reportId));
+  const [initialReportTab, setInitialReportTab] = useState<ReportTab>('ilimKapi');
 
   // 2. Frequency Loading & Treatment State
   const [activeTreatment, setActiveTreatment] = useState<TreatmentSelection | null>(() => initialNav.activeTreatment || null);
@@ -875,6 +877,13 @@ export default function WellnessApp({
     handleSelectFrequency(selections.length === 1 ? selections[0] : createMultiTreatmentSelection(selections));
   };
 
+  const handleOpenReportSection = (tab: ReportTab) => {
+    const report = lastPreScan || scanHistory[0];
+    if (!report) return;
+    setInitialReportTab(tab);
+    setCurrentReport(report);
+  };
+
   const handleApplyDirectFrequency = (freqHz: number, binauralHz: number, name: string) => {
     soundEngine.startAdaptiveBioFrequency(freqHz, binauralHz, 'alpha', 0.55, 'ocean');
     setActiveTreatment({
@@ -1085,6 +1094,10 @@ export default function WellnessApp({
         {activeTab === 'healing' && (
           <AncientHealingMatrix
             onSelectFrequency={handleSelectFrequency}
+            onSelectFrequencies={handleSelectFrequencies}
+            onNavigateTab={(tab) => handleNavigate(tab as ActiveTab)}
+            onOpenReportSection={handleOpenReportSection}
+            hasReport={Boolean(lastPreScan || scanHistory.length)}
             onGoBack={handleGoBack}
             onGoHome={handleGoHome}
           />
@@ -1127,6 +1140,10 @@ export default function WellnessApp({
           <FrequencyPanel
             initialTab="esma"
             onSelectFrequency={handleSelectFrequency}
+            onSelectFrequencies={handleSelectFrequencies}
+            onNavigateTab={(tab) => handleNavigate(tab as ActiveTab)}
+            onOpenReportSection={handleOpenReportSection}
+            hasReport={Boolean(lastPreScan || scanHistory.length)}
             onGoBack={handleGoBack}
             onGoHome={handleGoHome}
           />
@@ -1140,6 +1157,10 @@ export default function WellnessApp({
           <EasternPanel
             initialSubTab="mantras"
             onSelectFrequency={handleSelectFrequency}
+            onSelectFrequencies={handleSelectFrequencies}
+            onNavigateTab={(tab) => handleNavigate(tab as ActiveTab)}
+            onOpenReportSection={handleOpenReportSection}
+            hasReport={Boolean(lastPreScan || scanHistory.length)}
             onGoBack={handleGoBack}
             onGoHome={handleGoHome}
           />
@@ -1149,6 +1170,10 @@ export default function WellnessApp({
           <EasternPanel
             initialSubTab="elements"
             onSelectFrequency={handleSelectFrequency}
+            onSelectFrequencies={handleSelectFrequencies}
+            onNavigateTab={(tab) => handleNavigate(tab as ActiveTab)}
+            onOpenReportSection={handleOpenReportSection}
+            hasReport={Boolean(lastPreScan || scanHistory.length)}
             onGoBack={handleGoBack}
             onGoHome={handleGoHome}
           />
@@ -1182,6 +1207,7 @@ export default function WellnessApp({
         <ReportModal
           scanResult={currentReport}
           preScanResult={lastPreScan || (comparisonPair?.pre) || undefined}
+          initialTab={initialReportTab}
           onClose={() => setCurrentReport(null)}
           onGoBack={handleGoBack}
           onSelectFrequencyForTreatment={(selection) => {

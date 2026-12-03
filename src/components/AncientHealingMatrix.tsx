@@ -39,10 +39,16 @@ import {
 import { soundEngine } from '../utils/soundEngine';
 import { TreatmentSelection } from './FrequencyLoadingModal';
 import { PageNavBar } from './PageNavBar';
+import { FrequencyPageActions } from './FrequencyPageActions';
+import { ReportTab } from './ReportSectionsMenu';
 
 interface AncientHealingMatrixProps {
   initialCategory?: HealingCategoryKey | 'all';
   onSelectFrequency: (selection: TreatmentSelection) => void;
+  onSelectFrequencies: (selections: TreatmentSelection[]) => void;
+  onNavigateTab: (tab: string) => void;
+  onOpenReportSection: (tab: ReportTab) => void;
+  hasReport: boolean;
   onGoBack?: () => void;
   onGoHome?: () => void;
 }
@@ -50,6 +56,10 @@ interface AncientHealingMatrixProps {
 export const AncientHealingMatrix: React.FC<AncientHealingMatrixProps> = ({
   initialCategory = 'all',
   onSelectFrequency,
+  onSelectFrequencies,
+  onNavigateTab,
+  onOpenReportSection,
+  hasReport,
   onGoBack,
   onGoHome,
 }) => {
@@ -198,6 +208,13 @@ export const AncientHealingMatrix: React.FC<AncientHealingMatrixProps> = ({
         badge={`${filteredItems.length} / ${TOTAL_HEALING_COUNT} Frekans`}
         onGoBack={onGoBack}
         onGoHome={onGoHome}
+      />
+
+      <FrequencyPageActions
+        onSelectFrequencies={onSelectFrequencies}
+        onNavigateTab={onNavigateTab}
+        onOpenReportSection={onOpenReportSection}
+        hasReport={hasReport}
       />
 
       {/* Hero Banner & Live Sound status */}

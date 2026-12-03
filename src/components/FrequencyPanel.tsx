@@ -14,10 +14,16 @@ import { ESMA_LIST, EsmaItem } from '../data/esmaData';
 import { AYET_LIST, AyetItem } from '../data/ayetData';
 import { TreatmentSelection } from './FrequencyLoadingModal';
 import { PageNavBar } from './PageNavBar';
+import { FrequencyPageActions } from './FrequencyPageActions';
+import { ReportTab } from './ReportSectionsMenu';
 
 interface FrequencyPanelProps {
   initialTab?: 'esma' | 'ayet';
   onSelectFrequency: (selection: TreatmentSelection) => void;
+  onSelectFrequencies: (selections: TreatmentSelection[]) => void;
+  onNavigateTab: (tab: string) => void;
+  onOpenReportSection: (tab: ReportTab) => void;
+  hasReport: boolean;
   onGoBack?: () => void;
   onGoHome?: () => void;
 }
@@ -25,6 +31,10 @@ interface FrequencyPanelProps {
 export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({
   initialTab = 'esma',
   onSelectFrequency,
+  onSelectFrequencies,
+  onNavigateTab,
+  onOpenReportSection,
+  hasReport,
   onGoBack,
   onGoHome,
 }) => {
@@ -86,6 +96,13 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({
         badge={activeSubTab === 'esma' ? `99 Esma (${ESMA_LIST.length})` : `Şifa Ayetleri (${AYET_LIST.length})`}
         onGoBack={onGoBack}
         onGoHome={onGoHome}
+      />
+
+      <FrequencyPageActions
+        onSelectFrequencies={onSelectFrequencies}
+        onNavigateTab={onNavigateTab}
+        onOpenReportSection={onOpenReportSection}
+        hasReport={hasReport}
       />
 
       {/* Main Filter & Subtab Controls */}

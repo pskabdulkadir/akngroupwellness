@@ -217,7 +217,7 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
   const filteredCeltic = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     return CELTIC_HEALING_ITEMS.filter(c => 
-      !q || c.title.toLowerCase().includes(c.title.toLowerCase()) || c.description.toLowerCase().includes(q) || c.frequencyHz.toString().includes(q) || (c.treeOrRune && c.treeOrRune.toLowerCase().includes(q))
+      !q || c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q) || c.frequencyHz.toString().includes(q) || (c.treeOrRune && c.treeOrRune.toLowerCase().includes(q))
     );
   }, [searchQuery]);
 

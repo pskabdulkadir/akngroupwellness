@@ -17,10 +17,16 @@ import { EASTERN_MANTRAS, MYTHOLOGICAL_ELEMENTS } from '../data/easternData';
 import { EasternMantraItem, MythologicalElementItem } from '../types';
 import { TreatmentSelection } from './FrequencyLoadingModal';
 import { PageNavBar } from './PageNavBar';
+import { FrequencyPageActions } from './FrequencyPageActions';
+import { ReportTab } from './ReportSectionsMenu';
 
 interface EasternPanelProps {
   initialSubTab?: 'mantras' | 'elements';
   onSelectFrequency: (selection: TreatmentSelection) => void;
+  onSelectFrequencies: (selections: TreatmentSelection[]) => void;
+  onNavigateTab: (tab: string) => void;
+  onOpenReportSection: (tab: ReportTab) => void;
+  hasReport: boolean;
   onGoBack?: () => void;
   onGoHome?: () => void;
 }
@@ -28,6 +34,10 @@ interface EasternPanelProps {
 export const EasternPanel: React.FC<EasternPanelProps> = ({
   initialSubTab = 'mantras',
   onSelectFrequency,
+  onSelectFrequencies,
+  onNavigateTab,
+  onOpenReportSection,
+  hasReport,
   onGoBack,
   onGoHome,
 }) => {
@@ -83,6 +93,13 @@ export const EasternPanel: React.FC<EasternPanelProps> = ({
         badge={activeSubTab === 'mantras' ? `${EASTERN_MANTRAS.length} Mantra` : `${MYTHOLOGICAL_ELEMENTS.length} Element`}
         onGoBack={onGoBack}
         onGoHome={onGoHome}
+      />
+
+      <FrequencyPageActions
+        onSelectFrequencies={onSelectFrequencies}
+        onNavigateTab={onNavigateTab}
+        onOpenReportSection={onOpenReportSection}
+        hasReport={hasReport}
       />
 
       {/* Top Banner */}

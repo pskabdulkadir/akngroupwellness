@@ -34,8 +34,7 @@ import {
   Search, 
   ArrowLeft,
   Trash2,
-  Rotate3d,
-  ChevronDown
+  Rotate3d
 } from 'lucide-react';
 import { ScanResult, ChakraEnergy, LetaifEnergy } from '../types';
 import { ESMA_LIST } from '../data/esmaData';
@@ -52,6 +51,7 @@ import { FrequencyMenuPickerModal } from './FrequencyMenuPickerModal';
 import { BioAura3DSimulator } from './BioAura3DSimulator';
 import { getDetailedColorAnalysis, DETAILED_COLOR_ANALYSIS_LIST } from '../data/colorAnalysisData';
 import { CHAKRA_GUIDE, LETAIF_POINTS, AURA_LAYERS_GUIDE } from '../data/letaifData';
+import { ReportSectionsMenu, ReportTab } from './ReportSectionsMenu';
 
 interface ReportModalProps {
   scanResult: ScanResult;
@@ -64,36 +64,10 @@ interface ReportModalProps {
   onSelectFrequenciesForTreatment: (selections: TreatmentSelection[]) => void;
   onOpenGuide: () => void;
   onNavigateTab?: (tab: string) => void;
+  initialTab?: ReportTab;
   onOpenComparison?: () => void;
   comparisonPairAvailable?: boolean;
 }
-
-export type ReportTab =
-  | 'ilimKapi'
-  | 'overview'
-  | 'colorAnalysis'
-  | 'emotions'
-  | 'auraLayers'
-  | 'chakras'
-  | 'letaif'
-  | 'recommendations'
-  | 'allInnovations'
-  | 'simulation3d'
-  | 'paranormal';
-
-const REPORT_TABS: { id: ReportTab; label: string }[] = [
-  { id: 'ilimKapi', label: '1. İlim Kapı' },
-  { id: 'overview', label: '2. Genel Bakış' },
-  { id: 'colorAnalysis', label: '3. Detaylı Renk Analizi' },
-  { id: 'emotions', label: '4. Duygu Analizi' },
-  { id: 'auraLayers', label: '5. 4 Aurik Katman' },
-  { id: 'chakras', label: '6. 7 Çakra Rehberi' },
-  { id: 'letaif', label: '7. Letaif Nurları' },
-  { id: 'recommendations', label: '8. 99 Esma & Frekans Yükle' },
-  { id: 'allInnovations', label: '9. Yaşam Koçu Matrisi' },
-  { id: 'simulation3d', label: '10. 3D Canlı Aura & Letaif (Öncesi/Sonrası)' },
-  { id: 'paranormal', label: '11. PARANORMAL ENERJİ TESPİTİ' },
-];
 
 export const ReportModal: React.FC<ReportModalProps> = ({
   scanResult,
@@ -106,11 +80,11 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   onSelectFrequenciesForTreatment,
   onOpenGuide,
   onNavigateTab,
+  initialTab = 'ilimKapi',
   onOpenComparison,
   comparisonPairAvailable = false,
 }) => {
-  const [activeTab, setActiveTab] = useState<ReportTab>('ilimKapi');
-  const [isReportMenuOpen, setIsReportMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<ReportTab>(initialTab);
   const [isExportingPDF, setIsExportingPDF] = useState<boolean>(false);
   const [pdfSuccess, setPdfSuccess] = useState<boolean>(false);
   const [isMenuPickerOpen, setIsMenuPickerOpen] = useState<boolean>(false);
@@ -338,44 +312,9 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           </div>
         </div>
 
-        <nav aria-label="Tarama raporu bölümleri" className="relative z-20 px-4 sm:px-6 py-3 bg-slate-950/60 border-b border-slate-800">
-          <button
-            type="button"
-            aria-expanded={isReportMenuOpen}
-            aria-controls="scan-report-section-menu"
-            onClick={() => setIsReportMenuOpen((open) => !open)}
-            className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-left transition hover:border-emerald-500/50"
-          >
-            <span className="min-w-0">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Rapor Bölümleri</span>
-              <span className="block truncate text-sm font-semibold text-slate-100">{REPORT_TABS.find((tab) => tab.id === activeTab)?.label}</span>
-            </span>
-            <ChevronDown className={`h-4 w-4 shrink-0 text-slate-300 transition-transform ${isReportMenuOpen ? 'rotate-180' : ''}`} />
-          </button>
-          <div
-            id="scan-report-section-menu"
-            className={`${isReportMenuOpen ? 'grid' : 'hidden'} mt-2 max-h-56 grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3`}
-          >
-            {REPORT_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={activeTab === tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setIsReportMenuOpen(false);
-                }}
-                className={`w-full rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition ${
-                  activeTab === tab.id
-                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
-                    : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-600 hover:bg-slate-800'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </nav>
+        <div className="border-b border-slate-800 bg-slate-950/60 px-4 py-3 sm:px-6">
+          <ReportSectionsMenu activeTab={activeTab} onSelect={setActiveTab} />
+        </div>
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -549,8 +488,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           {activeTab === 'overview' && (
             <div className="space-y-6">
               <div className="rounded-2xl border border-violet-500/30 bg-violet-950/20 p-4">
-                <h3 className="text-sm font-bold text-violet-200">Tahmini Paranormal Varlıklar Tespiti · %{paranormalEstimate.percent}</h3>
-                <p className="mt-1 text-xs text-slate-300">Olası varlık tespiti: %{paranormalEstimate.percent}</p>
+                <h3 className="text-sm font-bold text-violet-200">Tahmini Paranormal Varlıklar Tespiti · Tarama öncesi %{scanResult.isAfterTreatment ? getParanormalEstimate(effectivePreScan).percent : paranormalEstimate.percent}{scanResult.isAfterTreatment ? ' · Frekans yüklemesi sonrası %0' : ''}</h3>
               </div>
               {/* Top Key Metrics Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1395,7 +1333,20 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 </div>
                 <div className="rounded-xl border border-violet-500/30 bg-slate-900/80 p-4">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-violet-300">Paranormal Enerji / Varlık Tespiti</h4>
-                  <div className="mt-1 text-2xl font-bold text-violet-200">%{paranormalEstimate.percent}</div>
+                  {scanResult.isAfterTreatment ? (
+                    <div className="mt-2 grid grid-cols-2 gap-3">
+                      <div className="rounded-lg bg-slate-900 p-3">
+                        <div className="text-[10px] text-slate-400">Tarama öncesi</div>
+                        <div className="mt-1 text-2xl font-bold text-violet-200">%{getParanormalEstimate(effectivePreScan).percent}</div>
+                      </div>
+                      <div className="rounded-lg bg-slate-900 p-3">
+                        <div className="text-[10px] text-slate-400">Frekans yüklemesi sonrası</div>
+                        <div className="mt-1 text-2xl font-bold text-emerald-300">%0</div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-1 text-2xl font-bold text-violet-200">%{paranormalEstimate.percent}</div>
+                  )}
                   <p className="mt-1 text-[11px] text-slate-400">Olası varlık tespiti tahmini (kamera verisine göre hesaplanır)</p>
                   {scanResult.isAfterTreatment ? (
                     <ul className="mt-2 space-y-1 text-xs text-slate-200">
