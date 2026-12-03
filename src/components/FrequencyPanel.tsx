@@ -13,6 +13,7 @@ import {
 import { ESMA_LIST, EsmaItem } from '../data/esmaData';
 import { AYET_LIST, AyetItem } from '../data/ayetData';
 import { TreatmentSelection } from './FrequencyLoadingModal';
+import { ScanResult } from '../types';
 import { PageNavBar } from './PageNavBar';
 import { FrequencyPageActions } from './FrequencyPageActions';
 import { ReportTab } from './ReportSectionsMenu';
@@ -23,7 +24,8 @@ interface FrequencyPanelProps {
   onSelectFrequencies: (selections: TreatmentSelection[]) => void;
   onNavigateTab: (tab: string) => void;
   onOpenReportSection: (tab: ReportTab) => void;
-  hasReport: boolean;
+  report: ScanResult | null;
+  patientName: string;
   onGoBack?: () => void;
   onGoHome?: () => void;
 }
@@ -34,7 +36,8 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({
   onSelectFrequencies,
   onNavigateTab,
   onOpenReportSection,
-  hasReport,
+  report,
+  patientName,
   onGoBack,
   onGoHome,
 }) => {
@@ -102,7 +105,8 @@ export const FrequencyPanel: React.FC<FrequencyPanelProps> = ({
         onSelectFrequencies={onSelectFrequencies}
         onNavigateTab={onNavigateTab}
         onOpenReportSection={onOpenReportSection}
-        hasReport={hasReport}
+        report={report}
+        patientName={patientName}
       />
 
       {/* Main Filter & Subtab Controls */}

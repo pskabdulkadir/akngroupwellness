@@ -1097,7 +1097,8 @@ export default function WellnessApp({
             onSelectFrequencies={handleSelectFrequencies}
             onNavigateTab={(tab) => handleNavigate(tab as ActiveTab)}
             onOpenReportSection={handleOpenReportSection}
-            hasReport={Boolean(lastPreScan || scanHistory.length)}
+            report={lastPreScan || scanHistory[0] || null}
+            patientName={currentUser?.fullName || 'Misafir Danışan'}
             onGoBack={handleGoBack}
             onGoHome={handleGoHome}
           />
@@ -1143,7 +1144,8 @@ export default function WellnessApp({
             onSelectFrequencies={handleSelectFrequencies}
             onNavigateTab={(tab) => handleNavigate(tab as ActiveTab)}
             onOpenReportSection={handleOpenReportSection}
-            hasReport={Boolean(lastPreScan || scanHistory.length)}
+            report={lastPreScan || scanHistory[0] || null}
+            patientName={currentUser?.fullName || 'Misafir Danışan'}
             onGoBack={handleGoBack}
             onGoHome={handleGoHome}
           />
@@ -1160,7 +1162,8 @@ export default function WellnessApp({
             onSelectFrequencies={handleSelectFrequencies}
             onNavigateTab={(tab) => handleNavigate(tab as ActiveTab)}
             onOpenReportSection={handleOpenReportSection}
-            hasReport={Boolean(lastPreScan || scanHistory.length)}
+            report={lastPreScan || scanHistory[0] || null}
+            patientName={currentUser?.fullName || 'Misafir Danışan'}
             onGoBack={handleGoBack}
             onGoHome={handleGoHome}
           />
@@ -1173,7 +1176,8 @@ export default function WellnessApp({
             onSelectFrequencies={handleSelectFrequencies}
             onNavigateTab={(tab) => handleNavigate(tab as ActiveTab)}
             onOpenReportSection={handleOpenReportSection}
-            hasReport={Boolean(lastPreScan || scanHistory.length)}
+            report={lastPreScan || scanHistory[0] || null}
+            patientName={currentUser?.fullName || 'Misafir Danışan'}
             onGoBack={handleGoBack}
             onGoHome={handleGoHome}
           />

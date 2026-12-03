@@ -52,6 +52,7 @@ import { BioAura3DSimulator } from './BioAura3DSimulator';
 import { getDetailedColorAnalysis, DETAILED_COLOR_ANALYSIS_LIST } from '../data/colorAnalysisData';
 import { CHAKRA_GUIDE, LETAIF_POINTS, AURA_LAYERS_GUIDE } from '../data/letaifData';
 import { ReportSectionsMenu, ReportTab } from './ReportSectionsMenu';
+import { formatTreatmentDuration } from '../utils/treatmentItems';
 
 interface ReportModalProps {
   scanResult: ScanResult;
@@ -367,6 +368,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                           {index + 1}. {item.name} <span className="font-mono text-emerald-300">· {item.frequencyHz} Hz</span>
                         </div>
                         <p className="mt-1 text-[11px] leading-relaxed text-slate-300">{item.benefits}</p>
+                        {item.durationSeconds && <p className="mt-1 text-[10px] font-medium text-emerald-300">Yükleme süresi: {formatTreatmentDuration(item.durationSeconds)}</p>}
                       </li>
                     ))}
                   </ul>

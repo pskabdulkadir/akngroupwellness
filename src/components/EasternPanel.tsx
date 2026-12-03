@@ -16,6 +16,7 @@ import {
 import { EASTERN_MANTRAS, MYTHOLOGICAL_ELEMENTS } from '../data/easternData';
 import { EasternMantraItem, MythologicalElementItem } from '../types';
 import { TreatmentSelection } from './FrequencyLoadingModal';
+import { ScanResult } from '../types';
 import { PageNavBar } from './PageNavBar';
 import { FrequencyPageActions } from './FrequencyPageActions';
 import { ReportTab } from './ReportSectionsMenu';
@@ -26,7 +27,8 @@ interface EasternPanelProps {
   onSelectFrequencies: (selections: TreatmentSelection[]) => void;
   onNavigateTab: (tab: string) => void;
   onOpenReportSection: (tab: ReportTab) => void;
-  hasReport: boolean;
+  report: ScanResult | null;
+  patientName: string;
   onGoBack?: () => void;
   onGoHome?: () => void;
 }
@@ -37,7 +39,8 @@ export const EasternPanel: React.FC<EasternPanelProps> = ({
   onSelectFrequencies,
   onNavigateTab,
   onOpenReportSection,
-  hasReport,
+  report,
+  patientName,
   onGoBack,
   onGoHome,
 }) => {
@@ -99,7 +102,8 @@ export const EasternPanel: React.FC<EasternPanelProps> = ({
         onSelectFrequencies={onSelectFrequencies}
         onNavigateTab={onNavigateTab}
         onOpenReportSection={onOpenReportSection}
-        hasReport={hasReport}
+        report={report}
+        patientName={patientName}
       />
 
       {/* Top Banner */}

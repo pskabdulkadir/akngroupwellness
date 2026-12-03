@@ -28,6 +28,7 @@ import { PARANORMAL_CLEANSING_STATEMENTS, getParanormalEstimate } from '../utils
 import { voiceAssistant } from '../utils/voiceAssistant';
 import { getActiveMemberSession } from '../utils/authManager';
 import { BioAura3DSimulator } from './BioAura3DSimulator';
+import { formatTreatmentDuration } from '../utils/treatmentItems';
 
 interface ComparisonModalProps {
   preScan: ScanResult;
@@ -264,7 +265,8 @@ export const ComparisonModal: React.FC<ComparisonModalProps> = ({
                           <li key={`${item.name}-${index}`} className="text-[11px] text-slate-300">
                             <span className="font-bold text-slate-100">{index + 1}. {item.name}</span>
                             <span className="font-mono text-emerald-300"> · {item.frequencyHz} Hz</span>
-                            <span className="block text-slate-400">{item.benefits}</span>
+                            {item.durationSeconds && <span className="ml-2 text-[10px] text-slate-400">· {formatTreatmentDuration(item.durationSeconds)}</span>}
+                            <span className="mt-0.5 block leading-relaxed text-slate-400">Fayda açıklaması: {item.benefits}</span>
                           </li>
                         ))}
                       </ul>

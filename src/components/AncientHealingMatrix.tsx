@@ -38,6 +38,7 @@ import {
 } from '../data/healingLibrary';
 import { soundEngine } from '../utils/soundEngine';
 import { TreatmentSelection } from './FrequencyLoadingModal';
+import { ScanResult } from '../types';
 import { PageNavBar } from './PageNavBar';
 import { FrequencyPageActions } from './FrequencyPageActions';
 import { ReportTab } from './ReportSectionsMenu';
@@ -48,7 +49,8 @@ interface AncientHealingMatrixProps {
   onSelectFrequencies: (selections: TreatmentSelection[]) => void;
   onNavigateTab: (tab: string) => void;
   onOpenReportSection: (tab: ReportTab) => void;
-  hasReport: boolean;
+  report: ScanResult | null;
+  patientName: string;
   onGoBack?: () => void;
   onGoHome?: () => void;
 }
@@ -59,7 +61,8 @@ export const AncientHealingMatrix: React.FC<AncientHealingMatrixProps> = ({
   onSelectFrequencies,
   onNavigateTab,
   onOpenReportSection,
-  hasReport,
+  report,
+  patientName,
   onGoBack,
   onGoHome,
 }) => {
@@ -214,7 +217,8 @@ export const AncientHealingMatrix: React.FC<AncientHealingMatrixProps> = ({
         onSelectFrequencies={onSelectFrequencies}
         onNavigateTab={onNavigateTab}
         onOpenReportSection={onOpenReportSection}
-        hasReport={hasReport}
+        report={report}
+        patientName={patientName}
       />
 
       {/* Hero Banner & Live Sound status */}
