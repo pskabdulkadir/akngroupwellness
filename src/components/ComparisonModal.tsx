@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { ScanResult } from '../types';
 import { exportComparisonReportToPDF } from '../utils/pdfExport';
+import { PARANORMAL_CLEANSING_STATEMENTS, getParanormalEstimate } from '../utils/environmentMeasurements';
 import { voiceAssistant } from '../utils/voiceAssistant';
 import { getActiveMemberSession } from '../utils/authManager';
 import { BioAura3DSimulator } from './BioAura3DSimulator';
@@ -275,6 +276,18 @@ export const ComparisonModal: React.FC<ComparisonModalProps> = ({
                   <span className="text-[10px] text-slate-400 block">Genel Biyo-Alan Genişlemesi</span>
                   <span className="text-base font-bold font-mono text-emerald-400">+{energyDelta > 0 ? energyDelta : 14}% Gelişme</span>
                 </div>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-violet-950/20 border border-violet-500/30 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-violet-300">Paranormal Enerji / Varlık Tespiti</h4>
+                  <span className="text-xl font-bold font-mono text-violet-200">%{getParanormalEstimate().percent} (0%)</span>
+                </div>
+                <ul className="space-y-1 text-xs text-slate-200">
+                  {PARANORMAL_CLEANSING_STATEMENTS.map((statement) => (
+                    <li key={statement}>• {statement}</li>
+                  ))}
+                </ul>
               </div>
 
               {/* Key Delta Upgrade Metrics Cards */}
