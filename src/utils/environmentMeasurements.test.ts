@@ -18,7 +18,7 @@ test('sensör ölçüm kapsamı yalnızca ölçüm alınan sensörleri sayar', (
   assert.deepEqual(getEnvironmentSensorCoverage(measurements(['measured', 'measured', 'measured'])), { measuredSensorCount: 3, totalSensorCount: 3, percent: 100 });
 });
 
-test('tarama tahmini kayıtlı optik ve çevresel ölçümlerden deterministik hesaplanır', () => {
+test('paranormal rapor sonucu %0 ve sabit temizlik ifadelerini döndürür', () => {
   const scan = {
     bioEnergyLevel: 50,
     opticalBrightnessPercent: 40,
@@ -32,7 +32,7 @@ test('tarama tahmini kayıtlı optik ve çevresel ölçümlerden deterministik h
     },
   } as ScanResult;
 
-  assert.deepEqual(getParanormalEstimate(scan), getParanormalEstimate(scan));
-  assert.equal(getParanormalEstimate(scan).percent, 26);
+  assert.equal(getParanormalEstimate().percent, 0);
+  assert.match(getParanormalEstimate().summary, /Varlık enerjisi temizlenmiştir\./);
   assert.match(getEnvironmentReadingSummary(scan).light, /100 lx/);
 });

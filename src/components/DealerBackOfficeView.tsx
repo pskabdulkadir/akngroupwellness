@@ -179,6 +179,7 @@ interface DealerBackOfficeViewProps {
   onOpenBusinessPresentation: () => void;
   scanOwnerUid?: string;
   onSelectFrequencyForTreatment?: (selection: TreatmentSelection) => void;
+  onSelectFrequenciesForTreatment?: (selections: TreatmentSelection[]) => void;
 }
 
 // Deterministic SVG QR Matrix generator (21x21 Version 1 QR structure with finder patterns)
@@ -281,6 +282,7 @@ export const DealerBackOfficeView: React.FC<DealerBackOfficeViewProps> = ({
   onOpenBusinessPresentation,
   scanOwnerUid,
   onSelectFrequencyForTreatment,
+  onSelectFrequenciesForTreatment,
   feedbackTickets = [],
 }) => {
 
@@ -5762,6 +5764,7 @@ Paket Alarak Aktifliği Yenile →
             setSelectedScanReport(null);
           }}
           onSelectFrequencyForTreatment={onSelectFrequencyForTreatment || (() => {})}
+          onSelectFrequenciesForTreatment={onSelectFrequenciesForTreatment || (() => {})}
           onOpenGuide={onOpenUserGuide}
         />
       )}

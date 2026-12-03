@@ -1,4 +1,4 @@
-import { ScanResult, AuraColorDistribution, LetaifEnergy, ChakraEnergy, AuraLayer, TargetClassification, EmotionalStateData } from '../types';
+import { ScanResult, AuraColorDistribution, LetaifEnergy, ChakraEnergy, AuraLayer, TargetClassification, EmotionalStateData, TreatmentFrequencyItem } from '../types';
 import { ESMA_LIST } from '../data/esmaData';
 import { AYET_LIST } from '../data/ayetData';
 import { EASTERN_MANTRAS, MYTHOLOGICAL_ELEMENTS } from '../data/easternData';
@@ -1179,7 +1179,7 @@ export function generateDeepBioScan(
  */
 export function generatePostScanComparisonResult(
   preScan: ScanResult,
-  treatment?: { name?: string; frequencyHz?: number; type?: string } | null
+  treatment?: { name?: string; frequencyHz?: number; type?: string; items?: TreatmentFrequencyItem[] } | null
 ): ScanResult {
   const safeTreatmentName = treatment?.name || '528 Hz Hücresel Şifa Rezonansı';
   const safeFreq = treatment?.frequencyHz || 528;
@@ -1335,6 +1335,7 @@ export function generatePostScanComparisonResult(
     auraDistribution: mergedList,
     isAfterTreatment: true,
     treatmentName: safeTreatmentName,
+    treatmentItems: treatment?.items,
     auraLayers: newLayers,
     chakraLevels: newChakras,
     letaifLevels: newLetaifs,

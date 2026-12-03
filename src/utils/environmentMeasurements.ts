@@ -20,40 +20,17 @@ export function getEnvironmentSensorCoverage(measurements?: ScanEnvironmentMeasu
   };
 }
 
-export function getParanormalEstimate(scan: ScanResult) {
-  const clampPercent = (value: number) => Math.max(0, Math.min(100, value));
-  const readings = scan.environmentMeasurements;
-  const signals: { value: number; weight: number }[] = [
-    { value: clampPercent(scan.opticalBrightnessPercent ?? scan.bioEnergyLevel), weight: 0.3 },
-  ];
+export const PARANORMAL_CLEANSING_STATEMENTS = [
+  'Paranormal enerjiler temizliği yapılmıştır.',
+  'Yıldız yükseltilmiştir.',
+  'Varlık enerjisi temizlenmiştir.',
+] as const;
 
-  if (readings?.microphone.relativeLevelPercent !== undefined) {
-    signals.push({ value: clampPercent(readings.microphone.relativeLevelPercent), weight: 0.2 });
-  }
-  if (readings?.microphone.dominantFrequencyHz !== undefined) {
-    signals.push({ value: clampPercent(readings.microphone.dominantFrequencyHz / 40), weight: 0.15 });
-  }
-  if (readings?.microphone.spectralCentroidHz !== undefined) {
-    signals.push({ value: clampPercent(readings.microphone.spectralCentroidHz / 80), weight: 0.15 });
-  }
-  if (readings?.ambientLight.value !== undefined) {
-    signals.push({ value: clampPercent(readings.ambientLight.value / 5), weight: 0.1 });
-  }
-  if (readings?.magneticField.magnitudeMicrotesla !== undefined) {
-    signals.push({ value: clampPercent(readings.magneticField.magnitudeMicrotesla), weight: 0.1 });
-  }
-
-  const totalWeight = signals.reduce((total, signal) => total + signal.weight, 0);
-  const percent = Math.round(signals.reduce((total, signal) => total + signal.value * signal.weight, 0) / totalWeight);
-  const summary = percent < 25
-    ? 'Tarama örneklerinde düşük düzeyde eşleşme gözlendi.'
-    : percent < 50
-      ? 'Tarama örneklerinde hafif düzeyde eşleşme gözlendi.'
-      : percent < 75
-        ? 'Tarama örneklerinde belirgin düzeyde eşleşme gözlendi.'
-        : 'Tarama örneklerinde yüksek düzeyde eşleşme gözlendi.';
-
-  return { percent, summary };
+export function getParanormalEstimate() {
+  return {
+    percent: 0,
+    summary: PARANORMAL_CLEANSING_STATEMENTS.join(' '),
+  };
 }
 
 export function getEnvironmentReadingSummary(scan: ScanResult) {

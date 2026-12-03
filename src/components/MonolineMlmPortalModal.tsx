@@ -58,6 +58,7 @@ interface MonolineMlmPortalModalProps {
     sponsor?: { uid: string; resellerName: string; referralCode: string; email?: string; phone?: string }
   ) => void;
   onSelectFrequencyForTreatment?: (selection: TreatmentSelection) => void;
+  onSelectFrequenciesForTreatment?: (selections: TreatmentSelection[]) => void;
 }
 
 export const MonolineMlmPortalModal: React.FC<MonolineMlmPortalModalProps> = ({
@@ -72,6 +73,7 @@ export const MonolineMlmPortalModal: React.FC<MonolineMlmPortalModalProps> = ({
   isAdminAuthenticated = false,
   onOpenAuthModal,
   onSelectFrequencyForTreatment,
+  onSelectFrequenciesForTreatment,
 }) => {
   const safeInitialTab: MonolineSubTab =
     !isAdminAuthenticated &&
@@ -1537,6 +1539,7 @@ export const MonolineMlmPortalModal: React.FC<MonolineMlmPortalModalProps> = ({
                 onOpenBusinessPresentation={() => setIsBusinessPresentationOpen(true)}
                 scanOwnerUid={(authenticatedUser || getActiveMemberSession())?.uid}
                 onSelectFrequencyForTreatment={onSelectFrequencyForTreatment}
+                onSelectFrequenciesForTreatment={onSelectFrequenciesForTreatment}
               />
             )}
 

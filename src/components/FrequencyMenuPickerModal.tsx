@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   X, 
   Search, 
@@ -36,6 +36,9 @@ import {
   HealingItem
 } from '../data/healingLibrary';
 import { TreatmentSelection } from './FrequencyLoadingModal';
+import { DEFAULT_TREATMENT_ITEM_SECONDS, formatTreatmentDuration } from '../utils/treatmentItems';
+
+const PICK_DURATION_OPTIONS = [15, 30, 60, 180, 300];
 
 export type MenuCategory = 
   | 'all' 
@@ -53,7 +56,7 @@ export type MenuCategory =
 interface FrequencyMenuPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelectFrequency: (selection: TreatmentSelection) => void;
+  onSelectFrequencies: (selections: TreatmentSelection[]) => void;
   onNavigateTab?: (tab: string) => void;
   initialCategory?: MenuCategory;
 }
@@ -61,12 +64,42 @@ interface FrequencyMenuPickerModalProps {
 export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> = ({
   isOpen,
   onClose,
-  onSelectFrequency,
+  onSelectFrequencies,
   onNavigateTab,
   initialCategory = 'all',
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory>(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
+  const [pickedFrequencies, setPickedFrequencies] = useState<TreatmentSelection[]>([]);
+
+  useEffect(() => {
+    if (!isOpen) setPickedFrequencies([]);
+  }, [isOpen]);
+
+  const addFrequency = (selection: TreatmentSelection) => {
+    setPickedFrequencies((prev) =>
+      prev.some((item) => item.name === selection.name)
+        ? prev
+        : [...prev, { ...selection, durationSeconds: selection.durationSeconds ?? DEFAULT_TREATMENT_ITEM_SECONDS }]
+    );
+  };
+
+  const setFrequencyDuration = (index: number, seconds: number) => {
+    setPickedFrequencies((prev) =>
+      prev.map((item, itemIndex) => (itemIndex === index ? { ...item, durationSeconds: seconds } : item))
+    );
+  };
+
+  const removeFrequency = (index: number) => {
+    setPickedFrequencies((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
+  };
+
+  const submitPicked = () => {
+    if (pickedFrequencies.length === 0) return;
+    onSelectFrequencies(pickedFrequencies);
+    setPickedFrequencies([]);
+    onClose();
+  };
 
   // 7 Chakras standard Solfeggio / Bija mapping
   const CHAKRA_ITEMS = useMemo(() => [
@@ -413,7 +446,7 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filteredEsmas.slice(0, selectedCategory === 'islamic' ? 99 : 6).map((esma) => (
+                {filteredEsmas.map((esma) => (
                   <div key={esma.id} className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-amber-500/40 transition-all flex items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
@@ -424,18 +457,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: esma.name,
                           type: 'esma',
                           frequencyHz: esma.frequencyHz ?? 0,
                           details: esma,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-slate-950" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -478,24 +510,23 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: `${letItem.name} (${letItem.esma})`,
                           type: 'letaif',
                           frequencyHz: letItem.esmaFrequency,
                           details: letItem,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-white" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
 
                 {/* Sufi Makams */}
-                {filteredSufi.slice(0, selectedCategory === 'sufi' ? 30 : 6).map((sufi) => (
+                {filteredSufi.map((sufi) => (
                   <div key={sufi.id} className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-cyan-500/40 transition-all flex items-center justify-between gap-3">
                     <div>
                       <h5 className="text-xs font-bold text-slate-100">{sufi.title}</h5>
@@ -503,18 +534,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: sufi.title,
                           type: 'frequency',
                           frequencyHz: sufi.frequencyHz,
                           details: sufi,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-white" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -544,18 +574,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: `${chakra.name} (${chakra.hz} Hz)`,
                           type: 'mantra',
                           frequencyHz: chakra.hz,
                           details: chakra,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-white" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -586,7 +615,7 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filteredMantras.slice(0, selectedCategory === 'eastern' ? 40 : 6).map((mantra) => (
+                {filteredMantras.map((mantra) => (
                   <div key={mantra.id} className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-orange-500/40 transition-all flex items-center justify-between gap-3">
                     <div>
                       <h5 className="text-xs font-bold text-slate-100">{mantra.name}</h5>
@@ -594,18 +623,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: mantra.name,
                           type: 'mantra',
                           frequencyHz: mantra.frequencyHz,
                           details: mantra,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-slate-950" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -636,7 +664,7 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filteredDiseases.slice(0, selectedCategory === 'disease' ? 50 : 6).map((disease) => (
+                {filteredDiseases.map((disease) => (
                   <div key={disease.id} className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-emerald-500/40 transition-all flex items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
@@ -647,18 +675,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: `${disease.diseaseName} Şifa Protokolü`,
                           type: 'frequency',
                           frequencyHz: disease.primaryFrequencyHz,
                           details: disease,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-white" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -685,18 +712,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: solf.name,
                           type: 'frequency',
                           frequencyHz: solf.hz,
                           details: solf,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-white" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -723,18 +749,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: bw.name,
                           type: 'frequency',
                           frequencyHz: bw.hz,
                           details: bw,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-white" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -753,7 +778,7 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filteredShamanic.slice(0, selectedCategory === 'shamanic' ? 30 : 6).map((item) => (
+                {filteredShamanic.map((item) => (
                   <div key={item.id} className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-amber-600/40 transition-all flex items-center justify-between gap-3">
                     <div>
                       <h5 className="text-xs font-bold text-slate-100">{item.title}</h5>
@@ -761,18 +786,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: item.title,
                           type: 'frequency',
                           frequencyHz: item.frequencyHz,
                           details: item,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-white" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -791,7 +815,7 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filteredElements.slice(0, selectedCategory === 'elements' ? 30 : 6).map((elem) => (
+                {filteredElements.map((elem) => (
                   <div key={elem.id} className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-yellow-500/40 transition-all flex items-center justify-between gap-3">
                     <div>
                       <h5 className="text-xs font-bold text-slate-100">{elem.title}</h5>
@@ -799,18 +823,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: elem.title,
                           type: 'frequency',
                           frequencyHz: elem.frequencyHz,
                           details: elem,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-yellow-600 hover:bg-yellow-500 text-slate-950 font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-slate-950" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -829,7 +852,7 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {filteredCeltic.slice(0, selectedCategory === 'celtic' ? 30 : 6).map((celt) => (
+                {filteredCeltic.map((celt) => (
                   <div key={celt.id} className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-emerald-600/40 transition-all flex items-center justify-between gap-3">
                     <div>
                       <h5 className="text-xs font-bold text-slate-100">{celt.title}</h5>
@@ -837,18 +860,17 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
                     </div>
                     <button
                       onClick={() => {
-                        onSelectFrequency({
+                        addFrequency({
                           name: celt.title,
                           type: 'frequency',
                           frequencyHz: celt.frequencyHz,
                           details: celt,
                         });
-                        onClose();
                       }}
                       className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] shadow transition-all shrink-0 flex items-center gap-1 cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-white" />
-                      <span>Yükle</span>
+                      <span>Seç</span>
                     </button>
                   </div>
                 ))}
@@ -859,16 +881,57 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs text-slate-400">
-            Seçtiğiniz frekans biyo-alanınıza anında aktarılacak ve tarama raporunuza entegre edilecektir.
-          </span>
-          <button
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors cursor-pointer"
-          >
-            Kapat
-          </button>
+        <div className="px-5 py-3 bg-slate-950 border-t border-slate-800 space-y-3">
+          {pickedFrequencies.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {pickedFrequencies.map((item, index) => (
+                <span key={`${item.name}-${index}`} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/20 px-2.5 py-1 text-[11px] text-indigo-100">
+                  {item.name} · {item.frequencyHz} Hz
+                  <select
+                    value={item.durationSeconds ?? DEFAULT_TREATMENT_ITEM_SECONDS}
+                    onChange={(event) => setFrequencyDuration(index, Number(event.target.value))}
+                    className="bg-slate-900 border border-indigo-500/40 rounded px-1 py-0.5 text-[11px] text-indigo-100 cursor-pointer"
+                    title="Bu frekansın süresi"
+                  >
+                    {PICK_DURATION_OPTIONS.map((seconds) => (
+                      <option key={seconds} value={seconds}>{formatTreatmentDuration(seconds)}</option>
+                    ))}
+                  </select>
+                  <button type="button" onClick={() => removeFrequency(index)} className="text-indigo-300 hover:text-white cursor-pointer" title="Seçimden çıkar">
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-slate-400">
+              {pickedFrequencies.length === 0
+                ? 'Frekansları "Seç" ile ekleyin; birden fazla frekansı tek seferde yükleyebilirsiniz.'
+                : `${pickedFrequencies.length} frekans seçildi. Her frekans kendi süresi kadar sırayla çalınır.`}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {pickedFrequencies.length > 0 && (
+                <button type="button" onClick={() => setPickedFrequencies([])} className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors cursor-pointer">
+                  Seçimi Temizle
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={submitPicked}
+                disabled={pickedFrequencies.length === 0}
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Seçilenleri Yükle ({pickedFrequencies.length})
+              </button>
+              <button
+                onClick={onClose}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Kapat
+              </button>
+            </div>
+          </div>
         </div>
 
       </div>

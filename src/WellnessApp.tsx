@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Loader2 } from 'lucide-react';
 import { Header } from './components/Header';
 import { CameraView } from './components/CameraView';
 import { ReportModal } from './components/ReportModal';
@@ -13,6 +14,7 @@ import { EasternPanel } from './components/EasternPanel';
 import { GuideView } from './components/GuideModal';
 import { HistoryView } from './components/HistoryDrawer';
 import { TreatmentSelection } from './components/FrequencyLoadingModal';
+import { createMultiTreatmentSelection } from './utils/treatmentItems';
 import { ComparisonModal } from './components/ComparisonModal';
 import { AuthModal } from './components/AuthModal';
 import { PaymentModal } from './components/PaymentModal';
@@ -20,7 +22,8 @@ import { Vpos3DSecureModal } from './components/Vpos3DSecureModal';
 import { MembershipWaitingOverlay } from './components/MembershipWaitingOverlay';
 import { AdminPanelModal, ADMIN_SESSION_KEY, ADMIN_TAB_KEY } from './components/AdminPanelModal';
 import { subscribeToSiteContent } from './utils/siteContentManager';
-import { clearAdminToken } from './utils/adminSession';
+import { SystemLockState, getSystemLock, subscribeToSystemLock } from './utils/systemLockManager';
+import { clearAdminToken, getAdminToken } from './utils/adminSession';
 import { ResellerDashboardModal } from './components/ResellerDashboardModal';
 import { DealerBusinessCardModal } from './components/DealerBusinessCardModal';
 import { UserGuideModal } from './components/UserGuideModal';
@@ -181,6 +184,9 @@ export default function WellnessApp({
   }, [isAdminOpen]);
   const [, setSiteContentVersion] = useState<number>(0);
   useEffect(() => subscribeToSiteContent(() => setSiteContentVersion((v) => v + 1)), []);
+  const [systemLock, setSystemLock] = useState<SystemLockState>(() => getSystemLock());
+  useEffect(() => subscribeToSystemLock(setSystemLock), []);
+  const isSystemLockBypassUser = currentUser?.role === 'admin' || Boolean(getAdminToken());
   const [isUserGuideOpen, setIsUserGuideOpen] = useState<boolean>(() => initialNav.activeModal === 'user_guide');
   const [isTechnicalReportOpen, setIsTechnicalReportOpen] = useState<boolean>(() => initialNav.activeModal === 'technical_report' || initialNav.activeModal === 'technical');
   const [isBusinessPresentationOpen, setIsBusinessPresentationOpen] = useState<boolean>(() => initialNav.activeModal === 'business_presentation' || initialNav.activeModal === 'presentation' || initialNav.activeModal === 'sunum');
@@ -864,6 +870,11 @@ export default function WellnessApp({
     handleNavigate('camera');
   };
 
+  const handleSelectFrequencies = (selections: TreatmentSelection[]) => {
+    if (selections.length === 0) return;
+    handleSelectFrequency(selections.length === 1 ? selections[0] : createMultiTreatmentSelection(selections));
+  };
+
   const handleApplyDirectFrequency = (freqHz: number, binauralHz: number, name: string) => {
     soundEngine.startAdaptiveBioFrequency(freqHz, binauralHz, 'alpha', 0.55, 'ocean');
     setActiveTreatment({
@@ -1179,6 +1190,13 @@ export default function WellnessApp({
             saveLastPreScan(currentReport);
             handleSelectFrequency(selection);
           }}
+          onSelectFrequenciesForTreatment={(selections) => {
+            if (selections.length === 0) return;
+            setCurrentReport(null);
+            setLastPreScan(currentReport);
+            saveLastPreScan(currentReport);
+            handleSelectFrequency(selections.length === 1 ? selections[0] : createMultiTreatmentSelection(selections));
+          }}
           onOpenGuide={() => {
             setCurrentReport(null);
             handleNavigate('letaif');
@@ -1466,6 +1484,22 @@ export default function WellnessApp({
         onClose={() => setIsParanormalArchiveOpen(false)}
       />
 
+      {systemLock.active && !isSystemLockBypassUser && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="fixed inset-0 z-[300] flex flex-col items-center justify-center gap-4 bg-slate-950/95 backdrop-blur-md p-6 text-center"
+        >
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center">
+            <Loader2 className="w-7 h-7 text-amber-300 animate-spin" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-100">Tüm sistem güncelleniyor</h2>
+          <p className="max-w-sm text-sm text-slate-400">
+            Güncelleme tamamlandığında sistem otomatik olarak yeniden kullanıma açılacaktır. Lütfen sayfayı kapatmayın.
+          </p>
+        </div>
+      )}
+
       {/* Modal 12: Hastalık Detay & Reçete Görünümü */}
       <DiseaseDetailModal
         disease={selectedDiseaseDetail}
@@ -1560,6 +1594,7 @@ export default function WellnessApp({
         }}
         authenticatedUser={currentUser}
         onSelectFrequencyForTreatment={handleSelectFrequency}
+        onSelectFrequenciesForTreatment={handleSelectFrequencies}
         onOpenAuthModal={(mode, sponsor) => {
           setIsMonolineModalOpen(false);
           setDealerRegistrationSponsor(sponsor || null);

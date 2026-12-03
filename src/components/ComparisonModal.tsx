@@ -257,6 +257,17 @@ export const ComparisonModal: React.FC<ComparisonModalProps> = ({
                     <p className="text-xs text-slate-300">
                       Başlangıç: <span className="text-slate-400">{preScan?.frequencyHz || 528} Hz</span> <ArrowRight className="inline w-3 h-3 text-emerald-400 mx-1" /> Yeni Rezonans: <strong className="text-emerald-300">{postScan?.frequencyHz || 528} Hz (Solfeggio Skalası)</strong>
                     </p>
+                    {postScan?.treatmentItems && postScan.treatmentItems.length > 0 && (
+                      <ul className="mt-2 space-y-1.5">
+                        {postScan.treatmentItems.map((item, index) => (
+                          <li key={`${item.name}-${index}`} className="text-[11px] text-slate-300">
+                            <span className="font-bold text-slate-100">{index + 1}. {item.name}</span>
+                            <span className="font-mono text-emerald-300"> · {item.frequencyHz} Hz</span>
+                            <span className="block text-slate-400">{item.benefits}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
 

@@ -305,6 +305,13 @@ export interface ScanEnvironmentMeasurements {
   };
 }
 
+export interface TreatmentFrequencyItem {
+  name: string;
+  frequencyHz: number;
+  benefits: string;
+  durationSeconds?: number;
+}
+
 export interface ScanResult {
   id: string;
   timestamp: number;
@@ -328,6 +335,7 @@ export interface ScanResult {
   kundaliniResonance: number;
   isAfterTreatment?: boolean;
   treatmentName?: string;
+  treatmentItems?: TreatmentFrequencyItem[];
   recommendedEsmas: any[];
   recommendedAyets: any[];
   recommendedMantras?: any[];

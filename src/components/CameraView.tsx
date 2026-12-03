@@ -47,6 +47,11 @@ import { analyzeVideoFrame, generateDeepBioScan, DetectionStatus } from '../util
 import { soundEngine } from '../utils/soundEngine';
 import { voiceAssistant, VoiceCommandEvent } from '../utils/voiceAssistant';
 import { TreatmentSelection } from './FrequencyLoadingModal';
+import {
+  formatTreatmentDuration,
+  getTreatmentItemIndexAt,
+  getTreatmentTotalSeconds,
+} from '../utils/treatmentItems';
 import { startEnvironmentMeasurement } from '../utils/environmentMeasurements';
 import type { EnvironmentMeasurementSession } from '../utils/environmentMeasurements';
 
@@ -108,6 +113,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const treatmentTimerRef = useRef<any>(null);
   const treatmentEndTimeRef = useRef<number>(Date.now() + 30000);
   const treatmentRemainingMsRef = useRef<number>(30000);
+  const playingToneHzRef = useRef<number | null>(null);
   const isTreatmentRunningRef = useRef<boolean>(false);
   const isScanningRef = useRef<boolean>(false);
   const scanIntervalRef = useRef<any>(null);
@@ -398,6 +404,30 @@ export const CameraView: React.FC<CameraViewProps> = ({
     return () => cancelAnimationFrame(animFrameId);
   }, []);
 
+  const getTreatmentToneHz = (remainingMs: number) => {
+    const items = activeTreatment?.items;
+    if (!items || items.length === 0) return activeTreatment?.frequencyHz || 528;
+    const totalMs = treatmentDuration * 1000;
+    const elapsedMs = Math.max(0, totalMs - remainingMs);
+    const index = getTreatmentItemIndexAt(items, elapsedMs, totalMs);
+    return items[index].frequencyHz || 528;
+  };
+
+  const fixedTreatmentSeconds = activeTreatment ? getTreatmentTotalSeconds(activeTreatment) : undefined;
+
+  useEffect(() => {
+    if (fixedTreatmentSeconds && !isTreatmentRunning) {
+      setTreatmentDuration(fixedTreatmentSeconds);
+      setTreatmentTimeLeft(fixedTreatmentSeconds);
+    }
+  }, [fixedTreatmentSeconds, isTreatmentRunning]);
+
+  const playTreatmentTone = (remainingMs: number) => {
+    const toneHz = getTreatmentToneHz(remainingMs);
+    playingToneHzRef.current = toneHz;
+    soundEngine.playFrequency(toneHz, 0.45);
+  };
+
   // Handle User Clicking "Start Frequency Loading" Button
   const handleStartTreatmentSession = () => {
     if (!activeTreatment) return;
@@ -406,7 +436,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
     setIsTreatmentRunning(true);
 
     if (!isTreatmentMuted && activeTreatment) {
-      soundEngine.playFrequency(activeTreatment.frequencyHz || 528, 0.45);
+      playTreatmentTone(treatmentRemainingMsRef.current);
     }
 
     if (activeTreatment) {
@@ -423,7 +453,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
 
     if (isTreatmentRunning) {
       if (!isTreatmentMuted && activeTreatment) {
-        soundEngine.playFrequency(activeTreatment.frequencyHz || 528, 0.45);
+        playTreatmentTone(treatmentRemainingMsRef.current);
       }
     }
   };
@@ -440,6 +470,10 @@ export const CameraView: React.FC<CameraViewProps> = ({
         const curSec = Math.max(0, Math.ceil(remMs / 1000));
 
         setTreatmentTimeLeft(curSec);
+
+        if (!isTreatmentMuted && activeTreatment.items && getTreatmentToneHz(remMs) !== playingToneHzRef.current) {
+          playTreatmentTone(remMs);
+        }
 
         if (remMs <= 0) {
           clearInterval(treatmentTimerRef.current);
@@ -464,13 +498,13 @@ export const CameraView: React.FC<CameraViewProps> = ({
     return () => {
       if (treatmentTimerRef.current) clearInterval(treatmentTimerRef.current);
     };
-  }, [activeTreatment, isTreatmentRunning, onCompleteTreatment]);
+  }, [activeTreatment, isTreatmentRunning, isTreatmentMuted, onCompleteTreatment]);
 
   // Toggle treatment mute
   const handleToggleTreatmentMute = () => {
     if (isTreatmentMuted) {
       if (activeTreatment && isTreatmentRunning && treatmentRemainingMsRef.current > 0) {
-        soundEngine.playFrequency(activeTreatment.frequencyHz || 528, 0.45);
+        playTreatmentTone(treatmentRemainingMsRef.current);
       }
       setIsTreatmentMuted(false);
     } else {
@@ -490,7 +524,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
       if (activeTreatment && treatmentRemainingMsRef.current > 0) {
         treatmentEndTimeRef.current = Date.now() + treatmentRemainingMsRef.current;
         if (!isTreatmentMuted) {
-          soundEngine.playFrequency(activeTreatment.frequencyHz || 528, 0.45);
+          playTreatmentTone(treatmentRemainingMsRef.current);
         }
         setIsTreatmentRunning(true);
       }
@@ -945,6 +979,16 @@ export const CameraView: React.FC<CameraViewProps> = ({
                 <div className="text-sm font-bold font-mono text-emerald-400">
                   {activeTreatment.frequencyHz || 528} Hz Solfeggio Kuantum Dalgası
                 </div>
+                {activeTreatment.items && activeTreatment.items.length > 0 && (
+                  <ul className="mx-auto max-w-md space-y-1 text-left text-[11px] text-slate-300">
+                    {activeTreatment.items.map((item, index) => (
+                      <li key={`${item.name}-${index}`} className="font-mono">
+                        {index + 1}. {item.name} · {item.frequencyHz} Hz
+                        {item.durationSeconds ? ` · ${formatTreatmentDuration(item.durationSeconds)}` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               <div className="relative w-36 h-36 mx-auto flex items-center justify-center">
@@ -985,6 +1029,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
                 </div>
               </div>
 
+              {!fixedTreatmentSeconds && (
               <div className="space-y-2 pt-1">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-emerald-400" />
@@ -1012,6 +1057,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
                   ))}
                 </div>
               </div>
+              )}
 
               <div className="pt-2">
                 {!isTreatmentRunning ? (

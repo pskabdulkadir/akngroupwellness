@@ -54,6 +54,12 @@ import {
 } from 'lucide-react';
 import { db, wipeAllLocalApplicationData, doc, setDoc } from '../lib/db';
 import { DataBackupRestoreModal } from './DataBackupRestoreModal';
+import {
+  SystemLockState,
+  getSystemLock,
+  setSystemLock,
+  subscribeToSystemLock,
+} from '../utils/systemLockManager';
 import { getMemberDisplayName, normalizeNickname } from '../utils/memberDisplay';
 import { UnilevelOrganizationTreePanel } from './UnilevelOrganizationTreePanel';
 import { loginAdminWithMessage, getAdminToken } from '../utils/adminSession';
@@ -385,6 +391,23 @@ const [scanActionMsg, setScanActionMsg] = useState<string | null>(null);
   const [creditTargetMember, setCreditTargetMember] = useState<UserMember | null>(null);
   const [customCreditInput, setCustomCreditInput] = useState<string>('50');
   const [creditSaveLoading, setCreditSaveLoading] = useState<boolean>(false);
+
+  // System Update Lock State
+  const [systemLock, setSystemLockState] = useState<SystemLockState>(() => getSystemLock());
+  const [isSystemLockSaving, setIsSystemLockSaving] = useState<boolean>(false);
+  useEffect(() => subscribeToSystemLock(setSystemLockState), []);
+
+  const handleToggleSystemLock = async () => {
+    setIsSystemLockSaving(true);
+    try {
+      await setSystemLock(!systemLock.active);
+    } catch (error) {
+      console.error('Sistem kilidi güncellenemedi:', error);
+      alert('Sistem kilidi güncellenemedi. Lütfen bağlantıyı kontrol edip tekrar deneyin.');
+    } finally {
+      setIsSystemLockSaving(false);
+    }
+  };
 
   // Data Backup / Restore & System Reset States
   const [showDataBackupModal, setShowDataBackupModal] = useState<boolean>(false);
@@ -1852,6 +1875,20 @@ const [scanActionMsg, setScanActionMsg] = useState<string | null>(null);
           <div className="flex flex-wrap items-center gap-2">
             {isAuthenticated && (
               <>
+                <button
+                  type="button"
+                  onClick={handleToggleSystemLock}
+                  disabled={isSystemLockSaving}
+                  className={`px-3 py-2.5 sm:py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-60 ${
+                    systemLock.active
+                      ? 'bg-amber-500/30 hover:bg-amber-500/50 text-amber-100 border-amber-400/60'
+                      : 'bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 border-rose-500/50'
+                  }`}
+                  title={systemLock.active ? 'Sistem kilidini kaldır ve sistemi yeniden aç' : 'Tüm kullanıcı ekranlarını güncelleme kilidiyle durdur'}
+                >
+                  {isSystemLockSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Power className="w-3.5 h-3.5" />}
+                  {systemLock.active ? 'Sistemi Yeniden Aç' : 'Sistemi Durdur'}
+                </button>
                 <button
                   type="button"
                   onClick={() => setShowDataBackupModal(true)}

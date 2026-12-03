@@ -17,7 +17,7 @@ import {
   Clock
 } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
-import { EsmaItem, AyetItem, EasternMantraItem, MythologicalElementItem } from '../types';
+import { EsmaItem, AyetItem, EasternMantraItem, MythologicalElementItem, TreatmentFrequencyItem } from '../types';
 import { HealingItem } from '../data/healingLibrary';
 
 export interface TreatmentSelection {
@@ -29,6 +29,7 @@ export interface TreatmentSelection {
   durationSeconds?: number;
   description?: string;
   benefits?: string;
+  items?: TreatmentFrequencyItem[];
   [key: string]: any;
 }
 

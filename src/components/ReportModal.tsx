@@ -43,7 +43,7 @@ import { AYET_LIST } from '../data/ayetData';
 import { EASTERN_MANTRAS, MYTHOLOGICAL_ELEMENTS } from '../data/easternData';
 import { TreatmentSelection } from './FrequencyLoadingModal';
 import { exportScanReportToPDF } from '../utils/pdfExport';
-import { getEnvironmentReadingSummary, getParanormalEstimate } from '../utils/environmentMeasurements';
+import { PARANORMAL_CLEANSING_STATEMENTS, getEnvironmentReadingSummary, getParanormalEstimate } from '../utils/environmentMeasurements';
 import { voiceAssistant } from '../utils/voiceAssistant';
 import { getActiveMemberSession } from '../utils/authManager';
 import { deleteScanResult } from '../utils/storage';
@@ -61,6 +61,7 @@ interface ReportModalProps {
   onDeleteReport?: (id: string) => void;
   ownerUid?: string;
   onSelectFrequencyForTreatment: (selection: TreatmentSelection) => void;
+  onSelectFrequenciesForTreatment: (selections: TreatmentSelection[]) => void;
   onOpenGuide: () => void;
   onNavigateTab?: (tab: string) => void;
   onOpenComparison?: () => void;
@@ -102,6 +103,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   onDeleteReport,
   ownerUid,
   onSelectFrequencyForTreatment,
+  onSelectFrequenciesForTreatment,
   onOpenGuide,
   onNavigateTab,
   onOpenComparison,
@@ -122,7 +124,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   const isHuman = scanResult.targetType === 'human' || !scanResult.targetType;
   const emo = scanResult.emotionalState;
   const environmentMeasurements = scanResult.environmentMeasurements;
-  const paranormalEstimate = getParanormalEstimate(scanResult);
+  const paranormalEstimate = getParanormalEstimate();
   const environmentReadingSummary = getEnvironmentReadingSummary(scanResult);
 
   // Synthesize or use provided pre-scan baseline for 3D comparison simulation
@@ -413,6 +415,24 @@ export const ReportModal: React.FC<ReportModalProps> = ({
               <p className="text-xs text-slate-300 leading-relaxed">
                 Bu analiz raporu, uygulanan <strong>{scanResult.treatmentName || 'Frekans Yüklemesi'}</strong> ({scanResult.frequencyHz} Hz) seansı sonrası biyo-alanınıza, aurik kalkanınıza ve hücresel canlılığınıza işlenen harmonik rezonans değerlerini yansıtmaktadır.
               </p>
+
+              {scanResult.treatmentItems && scanResult.treatmentItems.length > 0 && (
+                <div className="space-y-2">
+                  <h5 className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                    Yüklenen Frekanslar ve Detaylı Faydaları ({scanResult.treatmentItems.length})
+                  </h5>
+                  <ul className="space-y-2">
+                    {scanResult.treatmentItems.map((item, index) => (
+                      <li key={`${item.name}-${index}`} className="rounded-xl border border-emerald-500/30 bg-slate-950/70 p-3">
+                        <div className="text-xs font-bold text-slate-100">
+                          {index + 1}. {item.name} <span className="font-mono text-emerald-300">· {item.frequencyHz} Hz</span>
+                        </div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-slate-300">{item.benefits}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
           
@@ -530,7 +550,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
             <div className="space-y-6">
               <div className="rounded-2xl border border-violet-500/30 bg-violet-950/20 p-4">
                 <h3 className="text-sm font-bold text-violet-200">Tahmini Paranormal Varlıklar Tespiti · %{paranormalEstimate.percent}</h3>
-                <p className="mt-1 text-xs text-slate-300">{paranormalEstimate.summary} AuraBio tarama örneklerinden üretilen uygulama içi tahmin göstergesidir.</p>
+                <p className="mt-1 text-xs text-slate-300">%{paranormalEstimate.percent} · {paranormalEstimate.summary}</p>
               </div>
               {/* Top Key Metrics Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1374,9 +1394,14 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                   </div>
                 </div>
                 <div className="rounded-xl border border-violet-500/30 bg-slate-900/80 p-4">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-violet-300">Tahmini Paranormal Varlıklar Tespiti</h4>
-                  <div className="mt-1 text-2xl font-bold text-violet-200">%{paranormalEstimate.percent} · Tarama eşleşme skoru</div>
-                  <p className="mt-1 text-xs text-slate-300">{paranormalEstimate.summary} Uygulama içi deneyim amaçlı, sensör örneklerinden türetilen deterministik bir göstergedir.</p>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-violet-300">Paranormal Enerji / Varlık Tespiti</h4>
+                  <div className="mt-1 text-2xl font-bold text-violet-200">%{paranormalEstimate.percent} ({paranormalEstimate.percent}%)</div>
+                  <ul className="mt-2 space-y-1 text-xs text-slate-200">
+                    {PARANORMAL_CLEANSING_STATEMENTS.map((statement) => (
+                      <li key={statement}>• {statement}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-[11px] text-slate-400">Uygulama içi rapor ifadesidir; tıbbi tanı veya bilimsel ölçüm değildir.</p>
                 </div>
                 <div className="space-y-3 rounded-xl border border-slate-700 bg-slate-950/70 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1523,7 +1548,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
       <FrequencyMenuPickerModal
         isOpen={isMenuPickerOpen}
         onClose={() => setIsMenuPickerOpen(false)}
-        onSelectFrequency={onSelectFrequencyForTreatment}
+        onSelectFrequencies={onSelectFrequenciesForTreatment}
         onNavigateTab={onNavigateTab}
       />
     </div>

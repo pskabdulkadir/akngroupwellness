@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf';
 import { ScanResult, EmotionalStateData, EnvironmentalReadingStatus } from '../types';
-import { getEnvironmentReadingSummary, getParanormalEstimate } from './environmentMeasurements';
+import { PARANORMAL_CLEANSING_STATEMENTS, getEnvironmentReadingSummary, getParanormalEstimate } from './environmentMeasurements';
 import { ESMA_LIST } from '../data/esmaData';
 import { AYET_LIST } from '../data/ayetData';
 import { EASTERN_MANTRAS } from '../data/easternData';
@@ -383,7 +383,7 @@ export function generateMasterComprehensivePDF(
     const postClarity = postScan.emotionalState?.mentalClarity || 86;
     const clarityDelta = postClarity - preClarity;
     const coherenceDelta = (postScan.coherenceScore || 92) - (preScan.coherenceScore || 52);
-    const paranormalEstimate = getParanormalEstimate(postScan);
+    const paranormalEstimate = getParanormalEstimate();
     const environmentReadingSummary = getEnvironmentReadingSummary(postScan);
 
     const reportDate = new Date(postScan.timestamp || Date.now()).toLocaleDateString('tr-TR', {
@@ -457,7 +457,7 @@ export function generateMasterComprehensivePDF(
     doc.setFontSize(7.4);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(109, 40, 217);
-    doc.text(clean(`Tahmini Paranormal Varliklar Tespiti: %${paranormalEstimate.percent}`), margin + 4, y + 5);
+    doc.text(clean(`Paranormal Enerji / Varlik Tespiti: %${paranormalEstimate.percent} (${paranormalEstimate.percent}%)`), margin + 4, y + 5);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(30, 41, 59);
     doc.text(clean(paranormalEstimate.summary), margin + 4, y + 10);
@@ -1017,13 +1017,37 @@ export function generateMasterComprehensivePDF(
     doc.text(clean('Tahmini Paranormal Varliklar Tespiti'), margin + 4, y + 5);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(30, 41, 59);
-    doc.text(clean(`Uygulama ici tarama eslesme skoru: %${paranormalEstimate.percent} - ${paranormalEstimate.summary}`), margin + 4, y + 11, { maxWidth: pageWidth - 2 * margin - 8 });
-    doc.text(clean('Kamera / optik: ' + environmentReadingSummary.optical), margin + 4, y + 20, { maxWidth: pageWidth - 2 * margin - 8 });
-    doc.text(clean(`Mikrofon: ${environmentReadingSummary.microphone}`), margin + 4, y + 28, { maxWidth: pageWidth - 2 * margin - 8 });
-    doc.text(clean(`Ortam isigi: ${environmentReadingSummary.light}`), margin + 4, y + 36, { maxWidth: pageWidth - 2 * margin - 8 });
-    doc.text(clean(`Manyetik alan: ${environmentReadingSummary.magnetic}`), margin + 4, y + 44, { maxWidth: pageWidth - 2 * margin - 8 });
-    doc.text(clean(`Tarama frekansi: ${postScan.frequencyHz} Hz - mikrofon RMS goreli dijital seviyedir, kalibre edilmis dB SPL degildir. Ses kaydi saklanmaz.`), margin + 4, y + 54, { maxWidth: pageWidth - 2 * margin - 8 });
+    PARANORMAL_CLEANSING_STATEMENTS.forEach((statement, index) => {
+      doc.text(clean(`- ${statement}`), margin + 4, y + 11 + index * 4, { maxWidth: pageWidth - 2 * margin - 8 });
+    });
+    doc.text(clean('Kamera / optik: ' + environmentReadingSummary.optical), margin + 4, y + 24, { maxWidth: pageWidth - 2 * margin - 8 });
+    doc.text(clean(`Mikrofon: ${environmentReadingSummary.microphone}`), margin + 4, y + 32, { maxWidth: pageWidth - 2 * margin - 8 });
+    doc.text(clean(`Ortam isigi: ${environmentReadingSummary.light}`), margin + 4, y + 40, { maxWidth: pageWidth - 2 * margin - 8 });
+    doc.text(clean(`Manyetik alan: ${environmentReadingSummary.magnetic}`), margin + 4, y + 48, { maxWidth: pageWidth - 2 * margin - 8 });
+    doc.text(clean(`Tarama frekansi: ${postScan.frequencyHz} Hz - mikrofon RMS goreli dijital seviyedir, kalibre edilmis dB SPL degildir. Ses kaydi saklanmaz.`), margin + 4, y + 58, { maxWidth: pageWidth - 2 * margin - 8 });
     y += 78;
+
+    if (postScan.treatmentItems && postScan.treatmentItems.length > 0) {
+      checkPage(12);
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(15, 23, 42);
+      doc.text(clean('YUKLENEN FREKANSLAR VE DETAYLI FAYDALAR'), margin, y);
+      y += 4;
+      doc.setFontSize(7.2);
+      postScan.treatmentItems.forEach((item, index) => {
+        const benefitLines = doc.splitTextToSize(clean(item.benefits), pageWidth - 2 * margin - 8);
+        checkPage(12 + benefitLines.length * 3.5);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(4, 120, 87);
+        doc.text(clean(`${index + 1}. ${item.name} - ${item.frequencyHz} Hz`), margin + 4, y + 4);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(30, 41, 59);
+        doc.text(benefitLines, margin + 4, y + 8);
+        y += 10 + benefitLines.length * 3.5;
+      });
+      y += 3;
+    }
 
     // =========================================================================
     // 12. SECTION: Institutional Signatures & Stamp
@@ -1186,6 +1210,11 @@ export function exportComparisonReportToWord(
           <td><strong>Temel Frekans:</strong></td>
           <td style="font-weight: bold; color: #047857;">${postScan.frequencyHz} Hz (Solfeggio)</td>
         </tr>
+        ${postScan.treatmentItems && postScan.treatmentItems.length > 0 ? `
+        <tr>
+          <td><strong>Yüklenen Frekanslar:</strong></td>
+          <td colspan="3">${postScan.treatmentItems.map((item, index) => `${index + 1}. ${item.name} (${item.frequencyHz} Hz): ${item.benefits}`).join('<br>')}</td>
+        </tr>` : ''}
         <tr>
           <td><strong>Hedef Biyo-Alan:</strong></td>
           <td>${postScan.targetName || 'İnsan Biyo-Alanı'}</td>
@@ -1510,7 +1539,8 @@ export function exportComparisonReportToWord(
       <!-- 10. SECTION: Paranormal Measurement Status -->
       <h2>10. PARANORMAL ENERJİ TESPİTİ</h2>
       <div class="alert-box">
-        <p><strong>Paranormal olasılık:</strong> Hesaplanmıyor; cihaz sensörleri paranormal varlık veya enerji ölçmez.</p>
+        <p><strong>Paranormal enerji / varlık tespiti:</strong> %0 (0%)</p>
+        <ul>${PARANORMAL_CLEANSING_STATEMENTS.map((statement) => `<li>${statement}</li>`).join('')}</ul>
         <p><strong>Kamera analiz göstergesi (fiziksel enerji ölçümü değildir):</strong> %${postScan.bioEnergyLevel} · ${postScan.frequencyHz} Hz uygulama içi frekans değeri</p>
         <p><strong>Mikrofon göreli RMS/spektrum:</strong> ${microphoneSummary} · ${sensorStatusLabel(microphone?.status)}</p>
         <p><strong>Ortam ışığı:</strong> ${lightSummary} · ${sensorStatusLabel(ambientLight?.status)}</p>

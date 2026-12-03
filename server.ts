@@ -202,6 +202,7 @@ let members: MonolineMember[] = [];
 const memberCredentials = new Map<string, { salt: string; hash: string }>();
 // Once a credit change happens on the server, Frekans sync must not overwrite that balance with a stale copy.
 const creditsOwnedByServer = new Set<string>();
+let systemLockState: { active: boolean; updatedAt: string | null } = { active: false, updatedAt: null };
 let careerTiers: CareerTier[] = structuredClone(INITIAL_CAREER_TIERS);
 let distributionParams: SystemDistributionParameters = {
   system_fund_percent: SYSTEM_FUND_PERCENT,
@@ -5438,6 +5439,32 @@ async function startServer(options: { listen?: boolean } = {}) {
 
   const app = express();
   app.use(express.json({ limit: '50mb' }));
+  app.use((req, res, next) => {
+    const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+    const isLockExempt = req.path === '/api/v1/admin/login' || req.path === '/api/v1/admin/system-lock';
+    if (!systemLockState.active || !isMutation || !req.path.startsWith('/api/') || isLockExempt) {
+      next();
+      return;
+    }
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice('Bearer '.length).trim() : '';
+    if (token && verifyAdminToken(token)) {
+      next();
+      return;
+    }
+    res.status(503).json({
+      status: 'error',
+      code: 'SYSTEM_UPDATE_IN_PROGRESS',
+      message: 'Tüm sistem güncelleniyor. Lütfen daha sonra tekrar deneyin.',
+    });
+  });
+  app.get('/api/v1/system-lock', (_req, res) => {
+    res.json(systemLockState);
+  });
+  app.put('/api/v1/admin/system-lock', requireAdminJwt, (req, res) => {
+    systemLockState = { active: req.body?.active === true, updatedAt: new Date().toISOString() };
+    res.json(systemLockState);
+  });
   app.use(async (req, res, next) => {
     const isApiRequest = req.path.startsWith('/api/') && req.method !== 'OPTIONS';
     if (!isVercel || !isApiRequest) {
