@@ -18,10 +18,11 @@ test('sensör ölçüm kapsamı yalnızca ölçüm alınan sensörleri sayar', (
   assert.deepEqual(getEnvironmentSensorCoverage(measurements(['measured', 'measured', 'measured'])), { measuredSensorCount: 3, totalSensorCount: 3, percent: 100 });
 });
 
-test('paranormal rapor sonucu %0 ve sabit temizlik ifadelerini döndürür', () => {
+test('paranormal yüzde tarama kamera verisine göre hesaplanır', () => {
   const scan = {
     bioEnergyLevel: 50,
     opticalBrightnessPercent: 40,
+    stressIndex: 20,
     frequencyHz: 963,
     environmentMeasurements: {
       capturedAt: 1,
@@ -32,7 +33,7 @@ test('paranormal rapor sonucu %0 ve sabit temizlik ifadelerini döndürür', () 
     },
   } as ScanResult;
 
-  assert.equal(getParanormalEstimate().percent, 0);
-  assert.match(getParanormalEstimate().summary, /Varlık enerjisi temizlenmiştir\./);
+  assert.equal(getParanormalEstimate(scan).percent, 48);
+  assert.equal(getParanormalEstimate({ ...scan, opticalBrightnessPercent: 90, stressIndex: 0 }).percent, 7);
   assert.match(getEnvironmentReadingSummary(scan).light, /100 lx/);
 });

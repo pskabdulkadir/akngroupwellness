@@ -383,7 +383,7 @@ export function generateMasterComprehensivePDF(
     const postClarity = postScan.emotionalState?.mentalClarity || 86;
     const clarityDelta = postClarity - preClarity;
     const coherenceDelta = (postScan.coherenceScore || 92) - (preScan.coherenceScore || 52);
-    const paranormalEstimate = getParanormalEstimate();
+    const paranormalEstimate = getParanormalEstimate(postScan);
     const environmentReadingSummary = getEnvironmentReadingSummary(postScan);
 
     const reportDate = new Date(postScan.timestamp || Date.now()).toLocaleDateString('tr-TR', {
@@ -457,10 +457,10 @@ export function generateMasterComprehensivePDF(
     doc.setFontSize(7.4);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(109, 40, 217);
-    doc.text(clean(`Paranormal Enerji / Varlik Tespiti: %${paranormalEstimate.percent} (${paranormalEstimate.percent}%)`), margin + 4, y + 5);
+    doc.text(clean(`Paranormal Enerji / Varlik Tespiti: %${paranormalEstimate.percent}`), margin + 4, y + 5);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(30, 41, 59);
-    doc.text(clean(paranormalEstimate.summary), margin + 4, y + 10);
+    doc.text(clean(PARANORMAL_CLEANSING_STATEMENTS.join(' ')), margin + 4, y + 10);
     y += 19;
 
     // =========================================================================
@@ -1539,7 +1539,7 @@ export function exportComparisonReportToWord(
       <!-- 10. SECTION: Paranormal Measurement Status -->
       <h2>10. PARANORMAL ENERJİ TESPİTİ</h2>
       <div class="alert-box">
-        <p><strong>Paranormal enerji / varlık tespiti:</strong> %0 (0%)</p>
+        <p><strong>Paranormal enerji / varlık tespiti:</strong> %${getParanormalEstimate(postScan).percent}</p>
         <ul>${PARANORMAL_CLEANSING_STATEMENTS.map((statement) => `<li>${statement}</li>`).join('')}</ul>
         <p><strong>Kamera analiz göstergesi (fiziksel enerji ölçümü değildir):</strong> %${postScan.bioEnergyLevel} · ${postScan.frequencyHz} Hz uygulama içi frekans değeri</p>
         <p><strong>Mikrofon göreli RMS/spektrum:</strong> ${microphoneSummary} · ${sensorStatusLabel(microphone?.status)}</p>

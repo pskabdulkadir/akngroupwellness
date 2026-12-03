@@ -26,10 +26,11 @@ export const PARANORMAL_CLEANSING_STATEMENTS = [
   'Varlık enerjisi temizlenmiştir.',
 ] as const;
 
-export function getParanormalEstimate() {
+export function getParanormalEstimate(scan: ScanResult) {
+  const cameraLevel = scan.opticalBrightnessPercent ?? scan.bioEnergyLevel;
+  const raw = (100 - cameraLevel) * 0.7 + scan.stressIndex * 0.3;
   return {
-    percent: 0,
-    summary: PARANORMAL_CLEANSING_STATEMENTS.join(' '),
+    percent: Math.round(Math.min(100, Math.max(0, raw))),
   };
 }
 

@@ -124,7 +124,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   const isHuman = scanResult.targetType === 'human' || !scanResult.targetType;
   const emo = scanResult.emotionalState;
   const environmentMeasurements = scanResult.environmentMeasurements;
-  const paranormalEstimate = getParanormalEstimate();
+  const paranormalEstimate = getParanormalEstimate(scanResult);
   const environmentReadingSummary = getEnvironmentReadingSummary(scanResult);
 
   // Synthesize or use provided pre-scan baseline for 3D comparison simulation
@@ -550,7 +550,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
             <div className="space-y-6">
               <div className="rounded-2xl border border-violet-500/30 bg-violet-950/20 p-4">
                 <h3 className="text-sm font-bold text-violet-200">Tahmini Paranormal Varlıklar Tespiti · %{paranormalEstimate.percent}</h3>
-                <p className="mt-1 text-xs text-slate-300">%{paranormalEstimate.percent} · {paranormalEstimate.summary}</p>
+                <p className="mt-1 text-xs text-slate-300">Olası varlık tespiti: %{paranormalEstimate.percent}</p>
               </div>
               {/* Top Key Metrics Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1395,12 +1395,17 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 </div>
                 <div className="rounded-xl border border-violet-500/30 bg-slate-900/80 p-4">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-violet-300">Paranormal Enerji / Varlık Tespiti</h4>
-                  <div className="mt-1 text-2xl font-bold text-violet-200">%{paranormalEstimate.percent} ({paranormalEstimate.percent}%)</div>
-                  <ul className="mt-2 space-y-1 text-xs text-slate-200">
-                    {PARANORMAL_CLEANSING_STATEMENTS.map((statement) => (
-                      <li key={statement}>• {statement}</li>
-                    ))}
-                  </ul>
+                  <div className="mt-1 text-2xl font-bold text-violet-200">%{paranormalEstimate.percent}</div>
+                  <p className="mt-1 text-[11px] text-slate-400">Olası varlık tespiti tahmini (kamera verisine göre hesaplanır)</p>
+                  {scanResult.isAfterTreatment ? (
+                    <ul className="mt-2 space-y-1 text-xs text-slate-200">
+                      {PARANORMAL_CLEANSING_STATEMENTS.map((statement) => (
+                        <li key={statement}>• {statement}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-xs text-slate-400">Paranormal temizlik ifadeleri frekans yüklemesi sonrasında gösterilir.</p>
+                  )}
                   <p className="mt-2 text-[11px] text-slate-400">Uygulama içi rapor ifadesidir; tıbbi tanı veya bilimsel ölçüm değildir.</p>
                 </div>
                 <div className="space-y-3 rounded-xl border border-slate-700 bg-slate-950/70 p-4">

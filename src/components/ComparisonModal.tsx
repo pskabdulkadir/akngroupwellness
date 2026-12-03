@@ -281,7 +281,7 @@ export const ComparisonModal: React.FC<ComparisonModalProps> = ({
               <div className="p-5 rounded-2xl bg-violet-950/20 border border-violet-500/30 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-violet-300">Paranormal Enerji / Varlık Tespiti</h4>
-                  <span className="text-xl font-bold font-mono text-violet-200">%{getParanormalEstimate().percent} (0%)</span>
+                  <span className="text-xl font-bold font-mono text-violet-200">%{getParanormalEstimate(postScan).percent}</span>
                 </div>
                 <ul className="space-y-1 text-xs text-slate-200">
                   {PARANORMAL_CLEANSING_STATEMENTS.map((statement) => (
