@@ -15,7 +15,7 @@ import { EasternPanel } from './components/EasternPanel';
 import { GuideView } from './components/GuideModal';
 import { HistoryView } from './components/HistoryDrawer';
 import { TreatmentSelection } from './components/FrequencyLoadingModal';
-import { createMultiTreatmentSelection } from './utils/treatmentItems';
+import { createMultiTreatmentSelection, summarizeTreatmentItem } from './utils/treatmentItems';
 import { ComparisonModal } from './components/ComparisonModal';
 import { AuthModal } from './components/AuthModal';
 import { PaymentModal } from './components/PaymentModal';
@@ -920,17 +920,18 @@ export default function WellnessApp({
     }
 
     if (preScan) {
-      const postScan = generatePostScanComparisonResult(preScan, treatment);
+      const treatmentWithItems = {
+        ...treatment,
+        items: treatment.items?.length ? treatment.items : [summarizeTreatmentItem(treatment)],
+      };
+      const postScan = generatePostScanComparisonResult(preScan, treatmentWithItems);
       saveScanResult(postScan);
       setScanHistory((prev) => [postScan, ...prev]);
       setLastPreScan(postScan);
       saveLastPreScan(postScan);
-
-      setComparisonPair({
-        pre: preScan,
-        post: postScan,
-        name: treatment?.name || '528 Hz Hücresel Şifa Rezonansı',
-      });
+      setComparisonPair(null);
+      setInitialReportTab('ilimKapi');
+      setCurrentReport(postScan);
     }
 
     setActiveTreatment(null);

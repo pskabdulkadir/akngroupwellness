@@ -109,6 +109,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const [treatmentTimeLeft, setTreatmentTimeLeft] = useState<number>(30);
   const [treatmentDuration, setTreatmentDuration] = useState<number>(30);
   const [isTreatmentRunning, setIsTreatmentRunning] = useState<boolean>(false);
+  const [isTreatmentFinished, setIsTreatmentFinished] = useState<boolean>(false);
   const [isTreatmentMuted, setIsTreatmentMuted] = useState<boolean>(false);
   const treatmentTimerRef = useRef<any>(null);
   const treatmentEndTimeRef = useRef<number>(Date.now() + 30000);
@@ -416,6 +417,10 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const fixedTreatmentSeconds = activeTreatment ? getTreatmentTotalSeconds(activeTreatment) : undefined;
 
   useEffect(() => {
+    setIsTreatmentFinished(false);
+  }, [activeTreatment]);
+
+  useEffect(() => {
     if (fixedTreatmentSeconds && !isTreatmentRunning) {
       setTreatmentDuration(fixedTreatmentSeconds);
       setTreatmentTimeLeft(fixedTreatmentSeconds);
@@ -433,6 +438,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
     if (!activeTreatment) return;
     treatmentRemainingMsRef.current = treatmentDuration * 1000;
     treatmentEndTimeRef.current = Date.now() + treatmentRemainingMsRef.current;
+    setIsTreatmentFinished(false);
     setIsTreatmentRunning(true);
 
     if (!isTreatmentMuted && activeTreatment) {
@@ -484,11 +490,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
             voiceAssistant.speakFrequencyComplete(activeTreatment.name || 'Frekans');
           }
 
-          if (onCompleteTreatment) {
-            setTimeout(() => {
-              onCompleteTreatment(activeTreatment || undefined);
-            }, 300);
-          }
+          setIsTreatmentFinished(true);
         }
       }, 100);
     } else {
@@ -1060,43 +1062,42 @@ export const CameraView: React.FC<CameraViewProps> = ({
               )}
 
               <div className="pt-2">
-                {!isTreatmentRunning ? (
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                {isTreatmentFinished ? (
+                  <div className="space-y-3 text-center">
+                    <p className="text-xs font-semibold text-emerald-300">Seçilen frekans yüklemeleri tamamlandı. Sonuç raporunu açmak için taramayı bitirin.</p>
+                    <button
+                      type="button"
+                      onClick={() => onCompleteTreatment?.(activeTreatment ? { ...activeTreatment, durationSeconds: treatmentDuration } : undefined)}
+                      className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 px-6 py-3.5 text-sm font-black text-slate-950 shadow-xl shadow-emerald-950/80 transition-all hover:from-emerald-400 hover:to-teal-300"
+                    >
+                      <CheckCircle2 className="mr-2 inline h-5 w-5" />
+                      Taramayı Bitir ve Raporu Aç
+                    </button>
+                  </div>
+                ) : !isTreatmentRunning ? (
+                  <div className="flex flex-col items-center justify-center gap-2.5 sm:flex-row">
                     <button
                       onClick={handleStartTreatmentSession}
-                      className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-emerald-950/80 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                      className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 px-6 py-3.5 text-sm font-black text-slate-950 shadow-xl shadow-emerald-950/80 transition-all hover:from-emerald-400 hover:to-teal-300 sm:flex-1 sm:text-base"
                     >
-                      <Play className="w-5 h-5 fill-slate-950 text-slate-950" />
-                      <span>FREKANS YÜKLEMESİNİ BAŞLAT ({treatmentDuration >= 60 ? `${treatmentDuration / 60} dk` : `${treatmentDuration} sn`})</span>
+                      <Play className="mr-2 inline h-5 w-5 fill-slate-950 text-slate-950" />
+                      FREKANS YÜKLEMESİNİ BAŞLAT ({treatmentDuration >= 60 ? `${treatmentDuration / 60} dk` : `${treatmentDuration} sn`})
                     </button>
-
                     <button
                       onClick={handleStopTreatment}
-                      className="px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+                      className="flex items-center justify-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3.5 text-xs font-bold text-slate-300 transition-all hover:bg-slate-700"
                     >
-                      <span>Vazgeç</span>
+                      Vazgeç
                     </button>
                   </div>
                 ) : (
                   <div className="flex items-center justify-center gap-3">
                     <button
                       onClick={handleToggleTreatmentPause}
-                      className="px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all"
+                      className="flex items-center gap-1.5 rounded-2xl border border-slate-700 bg-slate-800 px-5 py-2.5 text-xs font-bold text-slate-200 transition-all hover:bg-slate-700"
                     >
-                      <Pause className="w-4 h-4" />
+                      <Pause className="h-4 w-4" />
                       <span>Duraklat</span>
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        soundEngine.stop();
-                        setIsTreatmentRunning(false);
-                        if (onCompleteTreatment) onCompleteTreatment(activeTreatment || undefined);
-                      }}
-                      className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-extrabold shadow-lg shadow-emerald-950/60 flex items-center gap-1.5 transition-all"
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>Tamamla & Raporu Göster</span>
                     </button>
                   </div>
                 )}

@@ -14,6 +14,8 @@ export function summarizeTreatmentItem(selection: TreatmentSelection): Treatment
     details.spiritualMeaning ||
     details.meaning ||
     details.description ||
+    details.sub ||
+    details.category ||
     selection.description ||
     FALLBACK_BENEFIT;
 

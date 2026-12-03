@@ -77,11 +77,10 @@ export const FrequencyMenuPickerModal: React.FC<FrequencyMenuPickerModalProps> =
   }, [isOpen]);
 
   const addFrequency = (selection: TreatmentSelection) => {
-    setPickedFrequencies((prev) =>
-      prev.some((item) => item.name === selection.name)
-        ? prev
-        : [...prev, { ...selection, durationSeconds: selection.durationSeconds ?? DEFAULT_TREATMENT_ITEM_SECONDS }]
-    );
+    setPickedFrequencies((prev) => [
+      ...prev,
+      { ...selection, durationSeconds: selection.durationSeconds ?? DEFAULT_TREATMENT_ITEM_SECONDS },
+    ]);
   };
 
   const setFrequencyDuration = (index: number, seconds: number) => {
